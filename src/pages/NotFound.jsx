@@ -1,15 +1,15 @@
 // Modified from the upstream project by saiprasad00700.
 import React from 'react'
 import { Link } from 'react-router-dom'
-import { Home, HelpCircle, Trophy, Gavel, ArrowLeft } from 'lucide-react'
+import { Home, HelpCircle, Trophy } from 'lucide-react'
 import { motion } from 'framer-motion'
 import useDocumentTitle from '../hooks/useDocumentTitle'
 import Footer from '../components/Footer'
 
 export default function NotFound() {
   useDocumentTitle(
-    'Page Not Found (404) | IPL Auction Simulator',
-    'The page you are looking for does not exist or has been moved.'
+    'SS AUCTION | Page Not Found (404)',
+    'The SS AUCTION page you are looking for does not exist or may have moved. Return to the home page or explore the Game Guide.'
   )
 
   return (
