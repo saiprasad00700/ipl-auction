@@ -36,8 +36,23 @@ const FeedbackModal        = lazy(() => import('./components/FeedbackModal'))
 
 // ── Minimal inline fallback — no extra bundle cost ───────────────────────────
 const PageFallback = () => (
-  <div className="min-h-screen bg-[#050914] flex items-center justify-center">
-    <div className="w-8 h-8 border-2 border-emerald-300/30 border-t-emerald-300 rounded-full animate-spin" />
+  <div className="min-h-screen bg-[#050914] flex items-center justify-center px-5">
+    <div className="w-full max-w-xs text-center">
+      <style>{`
+        @keyframes ss-auction-loader-spin { to { transform: rotate(360deg); } }
+        @keyframes ss-auction-loader-pulse { 0%,100% { opacity:.45; transform:scale(.96); } 50% { opacity:1; transform:scale(1.04); } }
+        @keyframes ss-auction-loader-bar { 0% { width:12%; } 55% { width:72%; } 100% { width:94%; } }
+      `}</style>
+      <div className="relative mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl border border-amber-300/20 bg-amber-300/5">
+        <span className="text-3xl" style={{ animation: 'ss-auction-loader-pulse 1.8s ease-in-out infinite' }}>🏏</span>
+        <span className="absolute -inset-1 rounded-2xl border border-amber-300/20" style={{ animation: 'ss-auction-loader-spin 5s linear infinite' }} />
+      </div>
+      <div className="font-pixel text-xl tracking-wider text-white">SS <span className="text-amber-300">AUCTION</span></div>
+      <p className="mt-2 text-sm text-slate-400">Preparing your page…</p>
+      <div className="mx-auto mt-5 h-1 w-full overflow-hidden rounded-full bg-white/10">
+        <div className="h-full rounded-full bg-gradient-to-r from-amber-300 to-emerald-300" style={{ animation: 'ss-auction-loader-bar 2.2s ease-out infinite alternate' }} />
+      </div>
+    </div>
   </div>
 )
 
