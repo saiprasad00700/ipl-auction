@@ -20,6 +20,7 @@ const GameGuide       = lazy(() => import('./pages/GameGuide'))
 const AboutPage       = lazy(() => import('./pages/AboutPage'))
 const UpdatesPage     = lazy(() => import('./pages/UpdatesPage'))
 const StrategyPage    = lazy(() => import('./pages/StrategyPage'))
+const GlossaryPage    = lazy(() => import('./pages/GlossaryPage'))
 const ContactPage      = lazy(() => import('./pages/ContactPage'))
 const AIAnalysisPage  = lazy(() => import('./pages/AIAnalysisPage'))
 const CricketStatsPage = lazy(() => import('./pages/CricketStatsPage'))
@@ -107,6 +108,9 @@ function App() {
                   } />
                   <Route path="/strategy" element={
                     <Suspense fallback={<PageFallback />}><StrategyPage /></Suspense>
+                  } />
+                  <Route path="/glossary" element={
+                    <Suspense fallback={<PageFallback />}><GlossaryPage /></Suspense>
                   } />
                   <Route path="/ai-analysis" element={
                     <Suspense fallback={<PageFallback />}><AIAnalysisPage /></Suspense>
