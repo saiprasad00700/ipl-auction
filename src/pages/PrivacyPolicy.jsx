@@ -231,7 +231,7 @@ const PrivacyPolicy = () => {
               <h2 className="text-xl font-semibold text-white mb-4">9. Your choices</h2>
               <div className="space-y-4 text-[#E5E5E5] text-base leading-relaxed">
                 <p>
-                  You can decline optional analytics using the privacy choices banner; declining does not disable essential sign-in, security, or auction functions. Your current choice is stored in this browser. Clearing browser storage may cause the choice banner to appear again. You may request deletion of your account and associated data by contacting us, and you can revoke SSAUCTION access through your Google Account permissions dashboard.
+                  You can accept or decline optional analytics using the privacy choices banner; declining does not disable essential sign-in, security, or auction functions. Your current choice is stored in this browser. You can reopen the privacy choices panel at any time using the “Privacy Choices” link in the website footer to change your decision. Clearing browser storage may also cause the choice banner to appear again. You may request deletion of your account and associated data by contacting us, and you can revoke SSAUCTION access through your Google Account permissions dashboard.
                 </p>
               </div>
             </section>
