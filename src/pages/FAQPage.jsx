@@ -11,7 +11,7 @@ const items = [
   ['Can AI rankings be wrong?', 'Yes. Statistics may be incomplete and AI-generated assessments can contain errors. Rankings are game results, not guaranteed predictions or official cricket judgements.'],
   ['Does voice chat record conversations?', 'Voice chat is transmitted through Agora RTC. SS AUCTION does not intentionally record voice conversations. Other participants may independently record or capture audio using their own devices or software.'],
   ['Is SS AUCTION an official IPL platform?', 'No. SS AUCTION is an independent fan-made simulation and is not affiliated with, endorsed by or sponsored by the BCCI, IPL or any franchise.'],
-  ['How can I report a problem or rights concern?', 'Email ssaauctionforall@gmail.com with a description of the issue and any relevant page or asset details.']
+  ['How can I report a problem or rights concern?', 'Email ssauctionforall@gmail.com with a description of the issue and any relevant page or asset details.']
 ];
 
 const FAQPage = () => (
