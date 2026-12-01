@@ -3,6 +3,10 @@ import { Link } from 'react-router-dom';
 import PublicInfoLayout from '../components/PublicInfoLayout';
 
 const items = [
+  ['How do I start playing?', 'Choose Google sign-in or guest access, then create a room or join an existing room. Follow the room lobby instructions to select a franchise.'],
+  ['How do I join a room with a code?', 'Open the Join option, enter the room code shared by the host, and submit it. If the room is unavailable or already completed, you may need a different room code.'],
+  ['What are the three auction modes?', 'MEGA uses a ₹120 crore virtual purse and a 25-player squad limit. SPRINT 11 uses ₹90 crore and an 11-player squad limit. SPRINT 5 uses ₹60 crore and a 5-player squad limit.'],
+  ['Do SPRINT 11 and SPRINT 5 require Playing XI submission?', 'No. These modes analyse the complete purchased squad. Playing XI submission and the MEGA minimum-squad qualification rule apply only to MEGA mode.'],
   ['Is SS AUCTION free?', 'Yes. SS AUCTION is free to use. The auction purse and bids are virtual values; users do not deposit or wager real money. Optional developer support is voluntary and is not required to play.'],
   ['Can I play with friends?', 'Yes. Create an auction room and share its room code so other participants can join.'],
   ['Which modes are available?', 'The project includes MEGA, SPRINT 11 (11-player) and SPRINT 5 (5-player) auction formats. Check the Game Guide for the current rules and limits.'],
