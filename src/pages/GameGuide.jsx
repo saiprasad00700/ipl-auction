@@ -53,7 +53,7 @@ const GameGuide = () => {
     { q: 'What if a franchise buys fewer than 18 players in MEGA mode?', a: 'That franchise is disqualified. If every participating franchise has fewer than 18 players, the site skips the five-minute submission wait and goes directly to the rankings page, showing each franchise its purchased player count and disqualification reason.' },
     { q: 'How long do franchises get to submit their Playing XI?', a: 'In MEGA mode, franchises have five minutes after the host ends the auction to submit their Playing XI.' },
     { q: 'What happens if a franchise does not submit an XI in time?', a: 'The system automatically selects the best eligible Playing XI from that franchise’s squad.' },
-    { q: 'How many overseas players are allowed?', a: 'A MEGA mode franchise can have a maximum of four overseas players in its squad.' },
+    { q: 'How many overseas players are allowed?', a: 'In MEGA mode, the full squad can have up to 8 overseas players, but the submitted Playing XI can include a maximum of 4 overseas players.' },
     { q: 'How many RTM cards does each franchise get?', a: 'Each franchise gets two RTM cards. An RTM can be used only when the player is eligible for that franchise based on the player’s original IPL franchise.' },
     { q: 'Are the rankings based only on AI knowledge?', a: 'No. The analysis uses the stored player statistics dataset. It primarily considers the last three years of IPL performance and uses international performance when a player has insufficient IPL data.' },
   ];
@@ -101,7 +101,7 @@ const GameGuide = () => {
               <h2 className="text-xl font-semibold text-white mb-5">1. Auction modes</h2>
               <div className="border border-white/10 rounded-md p-5 bg-white/[0.01] space-y-4 text-sm text-gray-300 leading-relaxed">
                 <p>Choose a format based on how large a squad you want to build. All three modes use virtual budgets and bids only; no real money is wagered.</p>
-                <div><h3 className="font-semibold text-white mb-1">MEGA</h3><p>Build a larger squad with a ₹120 crore virtual purse, a 25-player squad limit and a maximum of 8 overseas players. MEGA requires at least 18 players for ranking eligibility. Qualified franchises submit a Playing XI and Impact Player choices before analysis.</p></div>
+                <div><h3 className="font-semibold text-white mb-1">MEGA</h3><p>Build a larger squad with a ₹120 crore virtual purse, a 25-player squad limit and a maximum of 8 overseas players in the full squad. The submitted Playing XI is limited to 4 overseas players. MEGA requires at least 18 players for ranking eligibility. Qualified franchises submit a Playing XI and Impact Player choices before analysis.</p></div>
                 <div><h3 className="font-semibold text-white mb-1">SPRINT 11</h3><p>Build an 11-player squad using a ₹90 crore virtual purse, an 11-player squad limit and a maximum of 4 overseas players. Analysis compares the complete purchased squad; no Playing XI submission stage is required.</p></div>
                 <div><h3 className="font-semibold text-white mb-1">SPRINT 5</h3><p>Build a 5-player squad using a ₹60 crore virtual purse, a 5-player squad limit and a maximum of 2 overseas players Analysis compares the complete purchased squad; no Playing XI submission stage is required.</p></div>
                 <p>Mode limits are enforced by the game. See the sections below for MEGA-specific auction, RTM and Playing XI rules.</p>
@@ -113,7 +113,7 @@ const GameGuide = () => {
                 <p>MEGA mode is the full squad-building auction. Each franchise starts with a virtual purse of <strong className="text-white">₹120 crore</strong>.</p>
                 <ul className="list-disc pl-5 space-y-2">
                   <li>Each franchise must buy at least <strong className="text-white">18 players</strong> to qualify for the final rankings.</li>
-                  <li>A franchise can buy a maximum of <strong className="text-white">4 overseas players</strong>.</li>
+                  <li>A franchise can buy a maximum of <strong className="text-white">8 overseas players in its full squad</strong>.</li>
                   <li>Each franchise receives <strong className="text-white">2 RTM cards</strong>.</li>
                   <li>Playing XI submission and the final AI ranking process are applicable only in MEGA mode.</li>
                 </ul>
@@ -142,7 +142,7 @@ const GameGuide = () => {
               <div className="border border-white/10 rounded-md p-5 bg-white/[0.01]">
                 <ul className="list-disc pl-5 space-y-3 text-sm text-gray-300 leading-relaxed">
                   <li>Minimum squad size for MEGA mode qualification: <strong className="text-white">18 players</strong>.</li>
-                  <li>Maximum overseas players: <strong className="text-white">4</strong>.</li>
+                  <li>MEGA full squad: maximum <strong className="text-white">8 overseas players</strong>; submitted Playing XI: maximum <strong className="text-white">4 overseas players</strong>.</li>
                   <li>Keep enough purse balance to complete the minimum squad requirement; do not spend the entire purse too early.</li>
                   <li>Only eligible players in the franchise squad can be selected for the final Playing XI.</li>
                 </ul>
@@ -171,6 +171,7 @@ const GameGuide = () => {
                 <ul className="list-disc pl-5 space-y-2">
                   <li>Each qualified franchise gets <strong className="text-white">5 minutes</strong> to submit its Playing XI.</li>
                   <li>Players must be arranged in the chosen batting/bowling order.</li>
+                  <li>The Playing XI can include a maximum of <strong className="text-white">4 overseas players</strong>.</li>
                   <li>The XI must include at least <strong className="text-white">2 all-rounders</strong> and a total of <strong className="text-white">5 bowlers</strong>.</li>
                   <li>One Impact Player can also be selected. The analysis considers 11 starting players plus 1 Impact Player (12 players in total).</li>
                   <li>If a franchise does not submit before the deadline, the system automatically selects the best eligible XI from its squad.</li>
