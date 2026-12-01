@@ -29,7 +29,7 @@ const Footer = () => {
           <Link to="/terms" className={`px-2 sm:px-6 py-4 hover:text-white hover:bg-white/5 transition-colors flex items-center justify-center whitespace-nowrap border-white/10 ${isAdmin ? 'border-r' : 'col-span-2'}`}>
             Terms & Conditions
           </Link>
-          <button type="button" onClick={() => window.dispatchEvent(new Event('ssauction-open-privacy-choices'))} className="px-2 sm:px-6 py-4 hover:text-white hover:bg-white/5 transition-colors flex items-center justify-center whitespace-nowrap border-white/10 col-span-2 lg:col-span-1">Privacy Choices</button>
+          <button type="button" onClick={() => { localStorage.setItem('ssauction_privacy_choices_open', '1'); window.dispatchEvent(new Event('ssauction-open-privacy-choices')) }} className="px-2 sm:px-6 py-4 hover:text-white hover:bg-white/5 transition-colors flex items-center justify-center whitespace-nowrap border-white/10 col-span-2 lg:col-span-1">Privacy Choices</button>
           {isAdmin && (
             <Link to="/admin" className="px-2 sm:px-6 py-4 hover:text-white hover:bg-white/5 transition-colors flex items-center justify-center whitespace-nowrap border-white/10">
               Admin Dashboard
