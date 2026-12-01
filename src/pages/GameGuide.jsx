@@ -101,9 +101,9 @@ const GameGuide = () => {
               <h2 className="text-xl font-semibold text-white mb-5">1. Auction modes</h2>
               <div className="border border-white/10 rounded-md p-5 bg-white/[0.01] space-y-4 text-sm text-gray-300 leading-relaxed">
                 <p>Choose a format based on how large a squad you want to build. All three modes use virtual budgets and bids only; no real money is wagered.</p>
-                <div><h3 className="font-semibold text-white mb-1">MEGA</h3><p>Build a larger squad with a ₹120 crore virtual purse and a 25-player squad limit. MEGA requires at least 18 players for ranking eligibility. Qualified franchises submit a Playing XI and Impact Player choices before analysis.</p></div>
-                <div><h3 className="font-semibold text-white mb-1">SPRINT 11</h3><p>Build an 11-player squad using a ₹90 crore virtual purse. The squad limit is 11 players. Analysis compares the complete purchased squad; no Playing XI submission stage is required.</p></div>
-                <div><h3 className="font-semibold text-white mb-1">SPRINT 5</h3><p>Build a 5-player squad using a ₹60 crore virtual purse. The squad limit is 5 players. Analysis compares the complete purchased squad; no Playing XI submission stage is required.</p></div>
+                <div><h3 className="font-semibold text-white mb-1">MEGA</h3><p>Build a larger squad with a ₹120 crore virtual purse, a 25-player squad limit and a maximum of 8 overseas players. MEGA requires at least 18 players for ranking eligibility. Qualified franchises submit a Playing XI and Impact Player choices before analysis.</p></div>
+                <div><h3 className="font-semibold text-white mb-1">SPRINT 11</h3><p>Build an 11-player squad using a ₹90 crore virtual purse, an 11-player squad limit and a maximum of 4 overseas players. Analysis compares the complete purchased squad; no Playing XI submission stage is required.</p></div>
+                <div><h3 className="font-semibold text-white mb-1">SPRINT 5</h3><p>Build a 5-player squad using a ₹60 crore virtual purse, a 5-player squad limit and a maximum of 2 overseas players Analysis compares the complete purchased squad; no Playing XI submission stage is required.</p></div>
                 <p>Mode limits are enforced by the game. See the sections below for MEGA-specific auction, RTM and Playing XI rules.</p>
               </div>
             </section>
