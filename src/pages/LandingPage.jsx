@@ -32,7 +32,7 @@ import useDocumentTitle from "../hooks/useDocumentTitle";
 const LandingPage = () => {
   useDocumentTitle(
     "SSAUCTION | IPL Auction Simulator & Game",
-    "Play the ultimate multiplayer IPL Auction Simulator online. Host live IPL Mega Auctions with friends, manage purse budgets, bid on top T20 players, and build championship squads!",
+    "SS AUCTION is an independent fan-made cricket auction simulation. Create multiplayer rooms, invite friends, choose MEGA, SPRINT 11 or SPRINT 5, manage virtual budgets and build squads through live bidding.",
   );
   const [selectedTeam, setSelectedTeam] = useState("MI");
   const [activeTab, setActiveTab] = useState("new");
@@ -498,6 +498,17 @@ const LandingPage = () => {
           </div>
         </div>
 
+        <section className="z-10 relative w-full max-w-5xl mt-10 mb-4 rounded-2xl border border-white/10 bg-white/[0.025] p-5 sm:p-8 text-left">
+          <h2 className="text-xl sm:text-2xl font-black text-white mb-3">About SS AUCTION</h2>
+          <p className="text-sm leading-relaxed text-slate-300">SS AUCTION is a free, fan-made cricket auction simulator where players can host rooms, invite friends, compete in live bidding and compare squads using AI-assisted analysis. All budgets and bids are virtual and have no real-world monetary value.</p>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-5">
+            <div className="rounded-xl border border-white/10 p-4"><h3 className="font-bold text-white mb-1">MEGA</h3><p className="text-xs text-slate-400">Build a full squad and submit a Playing XI for analysis.</p></div>
+            <div className="rounded-xl border border-white/10 p-4"><h3 className="font-bold text-white mb-1">SPRINT 11</h3><p className="text-xs text-slate-400">Create a compact 11-player squad and analyse the complete squad.</p></div>
+            <div className="rounded-xl border border-white/10 p-4"><h3 className="font-bold text-white mb-1">SPRINT 5</h3><p className="text-xs text-slate-400">A short 5-player format for quick squad-building challenges.</p></div>
+          </div>
+          <p className="text-xs leading-relaxed text-slate-400 mt-5">SS AUCTION is not affiliated with, endorsed by or sponsored by the BCCI, IPL or any franchise. Team and player names are used for the fan-made simulation; trademarks belong to their respective owners.</p>
+          <div className="flex flex-wrap gap-4 mt-5 text-sm font-semibold"><a href="/guide" className="text-emerald-300 hover:underline">Read the Game Guide</a><a href="/faq" className="text-emerald-300 hover:underline">Frequently Asked Questions</a><a href="/about" className="text-emerald-300 hover:underline">About the project</a></div>
+        </section>
         <Footer />
       </main>
     );
