@@ -5,7 +5,7 @@ export function useDocumentTitle(title, description) {
   const location = useLocation()
   useEffect(() => {
     if (title) {
-      document.title = title.toUpperCase().startsWith('SSAUCTION') ? title : `SSAUCTION | ${title}`
+      document.title = title.toUpperCase().startsWith('SS AUCTION') ? title : `SS AUCTION | ${title}`
     }
     const normalizedPath = location.pathname === '/'
       ? '/'
