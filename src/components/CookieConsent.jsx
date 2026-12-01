@@ -24,7 +24,16 @@ const loadOptionalAnalytics = () => {
 export default function CookieConsent() {
   const [isVisible, setIsVisible] = useState(false)
   useEffect(() => {
-    const openChoices = () => setIsVisible(true)
+    const openChoices = () => {
+      localStorage.removeItem('ssauction_privacy_choices_open')
+      setIsVisible(true)
+    }
+    // Check a persistent request too, in case the footer was clicked before this
+    // lazy-loaded component finished mounting and registered its event listener.
+    if (localStorage.getItem('ssauction_privacy_choices_open') === '1') {
+      localStorage.removeItem('ssauction_privacy_choices_open')
+      setIsVisible(true)
+    }
     window.addEventListener('ssauction-open-privacy-choices', openChoices)
     return () => window.removeEventListener('ssauction-open-privacy-choices', openChoices)
   }, [])
