@@ -506,6 +506,28 @@ const LandingPage = () => {
             <div className="rounded-xl border border-white/10 p-4"><h3 className="font-bold text-white mb-1">SPRINT 11</h3><p className="text-xs text-slate-400">Create a compact 11-player squad and analyse the complete squad.</p></div>
             <div className="rounded-xl border border-white/10 p-4"><h3 className="font-bold text-white mb-1">SPRINT 5</h3><p className="text-xs text-slate-400">A short 5-player format for quick squad-building challenges.</p></div>
           </div>
+          <div className="mt-7 border-t border-white/10 pt-6">
+            <h3 className="text-lg sm:text-xl font-black text-white mb-2">How SS AUCTION Works</h3>
+            <p className="text-sm text-slate-400 mb-4">Follow these simple steps to host or join a cricket auction with friends.</p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              {[
+                { title: "Create a Room", text: "Create an auction room and choose MEGA, SPRINT 11 or SPRINT 5." },
+                { title: "Invite Friends", text: "Share your room code or join a room using a code from your friends." },
+                { title: "Choose Franchises", text: "Participants select their available franchise before the auction begins." },
+                { title: "Bid Live", text: "Compete in real-time bidding using your virtual auction purse." },
+                { title: "Build Your Squad", text: "Manage your budget, squad size and mode-specific player restrictions." },
+                { title: "Review Team Analysis", text: "Review AI-assisted team analysis. MEGA mode also includes Playing XI selection." },
+              ].map((step, index) => (
+                <div key={step.title} className="rounded-xl border border-white/10 bg-slate-950/40 p-4">
+                  <div className="flex items-center gap-2 mb-2">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-400/10 border border-emerald-300/20 text-emerald-300 text-xs font-black">{index + 1}</span>
+                    <h4 className="font-bold text-white text-sm">{step.title}</h4>
+                  </div>
+                  <p className="text-xs leading-relaxed text-slate-400">{step.text}</p>
+                </div>
+              ))}
+            </div>
+          </div>
           <p className="text-xs leading-relaxed text-slate-400 mt-5">SS AUCTION is not affiliated with, endorsed by or sponsored by the BCCI, IPL or any franchise. Team and player names are used for the fan-made simulation; trademarks belong to their respective owners.</p>
           <div className="flex flex-wrap gap-4 mt-5 text-sm font-semibold"><a href="/guide" className="text-emerald-300 hover:underline">Read the Game Guide</a><a href="/faq" className="text-emerald-300 hover:underline">Frequently Asked Questions</a><a href="/about" className="text-emerald-300 hover:underline">About the project</a></div>
         </section>
