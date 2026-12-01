@@ -16,8 +16,8 @@ const ContactPage = () => (
       <div className="mt-5 rounded-xl border border-white/10 bg-white/[0.03] p-5">
         <h3 className="text-lg font-semibold text-white mb-2">Email support</h3>
         <a
-          href="mailto:ssauctionforall@gmail.com"
-          className="text-emerald-300 hover:text-emerald-200 underline underline-offset-4 break-all"
+          href="mailto:ssauctionforall@gmail.com?subject=SS%20AUCTION%20Support%20Request"
+          className="text-emerald-300 hover:text-emerald-200 underline underline-offset-4 break-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-300"
         >
           ssauctionforall@gmail.com
         </a>
