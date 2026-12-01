@@ -7,7 +7,10 @@ export function useDocumentTitle(title, description) {
     if (title) {
       document.title = title.toUpperCase().startsWith('SSAUCTION') ? title : `SSAUCTION | ${title}`
     }
-    const canonicalUrl = `https://ssauction.in${location.pathname === '/' ? '/' : location.pathname.replace(/\\/$/, '')}`
+    const normalizedPath = location.pathname === '/'
+      ? '/'
+      : `/${location.pathname.split('/').filter(Boolean).join('/')}`
+    const canonicalUrl = `https://ssauction.in${normalizedPath}`
     let canonical = document.querySelector('link[rel="canonical"]')
     if (!canonical) {
       canonical = document.createElement('link')
