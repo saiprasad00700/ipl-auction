@@ -119,7 +119,7 @@ const PrivacyPolicy = () => {
 
           <div className="mb-8 sm:mb-12 border-b border-white/10 pb-6 sm:pb-8">
             <h1 className="text-3xl sm:text-4xl font-bold text-white tracking-tight mb-4">Privacy Policy</h1>
-            <p className="text-sm text-gray-500 mb-6">Last updated: November 15, 2026</p>
+            <p className="text-sm text-gray-500 mb-6">Last updated: December 1, 2026</p>
             <p className="text-base text-[#E5E5E5] leading-relaxed">
               This policy explains what information SSAUCTION collects, how it is used, and which third-party services are involved. We aim to collect only the minimal data necessary to provide a real-time multiplayer auction experience.
             </p>
@@ -200,7 +200,7 @@ const PrivacyPolicy = () => {
               <h2 className="text-xl font-semibold text-white mb-4">7. Data storage and retention</h2>
               <div className="space-y-4 text-[#E5E5E5] text-base leading-relaxed">
                 <p>
-                  Account, room, and auction data is stored using Firebase and other service providers described in this policy. We retain account data and auction history while needed to provide the service and for legitimate operational, security, and legal purposes. Inactive rooms may be automatically deleted under our room-retention rules. Voice conversations are not intentionally recorded or stored by SSAUCTION.
+                  Account, room, and auction data is stored using Firebase and other service providers described in this policy. Waiting or live rooms are automatically removed after 10 minutes without recorded activity. Completed auction room data and history are retained for up to 48 hours after completion, then scheduled for deletion. These time limits are operational retention rules and may be affected by technical failures, backups, or legal requirements. Account data may be retained while needed to provide the service and for legitimate operational, security, and legal purposes. Voice conversations are not intentionally recorded or stored by SSAUCTION.
                 </p>
                 <p>
                   Certain application preferences, such as volume level and active room IDs, are stored locally on your device using <code>localStorage</code>. You can clear these at any time via your browser settings.
