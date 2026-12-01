@@ -7,6 +7,7 @@ import { QuotaProvider } from './contexts/QuotaContext'
 import { ConnectionAlertProvider } from './contexts/ConnectionAlertContext'
 import ScrollToTop from './components/ScrollToTop'
 import InsightsTracker from './components/InsightsTracker'
+import CookieConsent from './components/CookieConsent'
 import LandingPage from './pages/LandingPage'
 import './index.css'
 
@@ -32,7 +33,6 @@ const NotFound        = lazy(() => import('./pages/NotFound'))
 const QuotaExceededModal   = lazy(() => import('./components/QuotaExceededModal'))
 const ConnectionAlertModal = lazy(() => import('./components/ConnectionAlertModal'))
 const FeedbackModal        = lazy(() => import('./components/FeedbackModal'))
-const CookieConsent        = lazy(() => import('./components/CookieConsent'))
 
 // ── Minimal inline fallback — no extra bundle cost ───────────────────────────
 const PageFallback = () => (
@@ -52,11 +52,11 @@ function App() {
             <AuctionProvider>
               <div className="min-h-screen bg-ipl-dark text-white">
                 {/* Modals are not needed on first paint — lazy load them */}
+                <CookieConsent />
                 <Suspense fallback={null}>
                   <ConnectionAlertModal />
                   <QuotaExceededModal />
                   <FeedbackModal />
-                  <CookieConsent />
                 </Suspense>
 
                 <Routes>
