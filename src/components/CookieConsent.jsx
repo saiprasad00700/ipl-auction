@@ -24,6 +24,11 @@ const loadOptionalAnalytics = () => {
 export default function CookieConsent() {
   const [isVisible, setIsVisible] = useState(false)
   useEffect(() => {
+    const openChoices = () => setIsVisible(true)
+    window.addEventListener('ssauction-open-privacy-choices', openChoices)
+    return () => window.removeEventListener('ssauction-open-privacy-choices', openChoices)
+  }, [])
+  useEffect(() => {
     const consent = localStorage.getItem('cookie_consent_status')
     if (consent === 'accepted') loadOptionalAnalytics()
     if (!consent) {
