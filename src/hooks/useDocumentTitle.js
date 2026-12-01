@@ -1,10 +1,20 @@
 import { useEffect } from 'react'
+import { useLocation } from 'react-router-dom'
 
 export function useDocumentTitle(title, description) {
+  const location = useLocation()
   useEffect(() => {
     if (title) {
       document.title = title.toUpperCase().startsWith('SSAUCTION') ? title : `SSAUCTION | ${title}`
     }
+    const canonicalUrl = `https://ssauction.in${location.pathname === '/' ? '/' : location.pathname.replace(/\\/$/, '')}`
+    let canonical = document.querySelector('link[rel="canonical"]')
+    if (!canonical) {
+      canonical = document.createElement('link')
+      canonical.rel = 'canonical'
+      document.head.appendChild(canonical)
+    }
+    canonical.href = canonicalUrl
     if (description) {
       let metaDescription = document.querySelector('meta[name="description"]')
       if (metaDescription) {
@@ -16,7 +26,7 @@ export function useDocumentTitle(title, description) {
         document.head.appendChild(metaDescription)
       }
     }
-  }, [title, description])
+  }, [title, description, location.pathname])
 }
 
 export default useDocumentTitle
