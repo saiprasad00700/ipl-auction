@@ -16,6 +16,7 @@ const Footer = () => {
 
         <div className="grid grid-cols-2 lg:flex lg:flex-row lg:flex-nowrap border-l-0 lg:border-l border-white/10 justify-center w-full lg:w-auto">
           <Link to="/about" className="px-2 sm:px-6 py-4 hover:text-white hover:bg-white/5 transition-colors border-b lg:border-b-0 border-r border-white/10 flex items-center justify-center whitespace-nowrap">About</Link>
+          <Link to="/updates" className="px-2 sm:px-6 py-4 hover:text-white hover:bg-white/5 transition-colors border-b lg:border-b-0 border-r border-white/10 flex items-center justify-center whitespace-nowrap">Updates</Link>
           <Link to="/contact" className="px-2 sm:px-6 py-4 hover:text-white hover:bg-white/5 transition-colors border-b lg:border-b-0 border-r border-white/10 flex items-center justify-center whitespace-nowrap">Contact</Link>
           <Link to="/guide" className="px-2 sm:px-6 py-4 hover:text-white hover:bg-white/5 transition-colors border-b lg:border-b-0 border-r border-white/10 flex items-center justify-center whitespace-nowrap">
             Game Guide
