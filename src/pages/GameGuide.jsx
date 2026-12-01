@@ -16,13 +16,14 @@ const GameGuide = () => {
   const toggleFaq = (idx) => setOpenFaq(openFaq === idx ? null : idx);
 
   const sections = [
-    { id: 'mega-mode', label: '1. MEGA mode' },
-    { id: 'auction', label: '2. Auction & bidding' },
-    { id: 'squad', label: '3. Squad rules' },
-    { id: 'rtm', label: '4. Retention (RTM) cards' },
-    { id: 'playing-xi', label: '5. Playing XI submission' },
-    { id: 'rankings', label: '6. AI rankings' },
-    { id: 'faq', label: '7. FAQ' },
+    { id: 'auction-modes', label: '1. Auction modes' },
+    { id: 'mega-mode', label: '2. MEGA mode' },
+    { id: 'auction', label: '3. Auction & bidding' },
+    { id: 'squad', label: '4. Squad rules' },
+    { id: 'rtm', label: '5. Retention (RTM) cards' },
+    { id: 'playing-xi', label: '6. Playing XI submission' },
+    { id: 'rankings', label: '7. AI rankings' },
+    { id: 'faq', label: '8. FAQ' },
   ];
 
   useEffect(() => {
@@ -86,7 +87,7 @@ const GameGuide = () => {
         <main className="flex-1 max-w-3xl w-full pb-20">
           <div className="mb-8 sm:mb-12 border-b border-white/10 pb-6 sm:pb-8">
             <h1 className="text-3xl sm:text-4xl font-bold text-white tracking-tight mb-4">SSAUCTION Rulebook</h1>
-            <p className="text-sm text-gray-500 mb-6">Last updated: November 13, 2026</p>
+            <p className="text-sm text-gray-500 mb-6">Last updated: December 1, 2026</p>
             <p className="text-base text-[#E5E5E5] leading-relaxed">Read the rules before starting an auction. This guide explains MEGA mode, bidding, squad requirements, RTM cards, Playing XI submission and AI rankings.</p>
           </div>
 
@@ -96,8 +97,18 @@ const GameGuide = () => {
           </details>
 
           <div className="space-y-10 sm:space-y-16">
+            <section id="auction-modes" className="scroll-mt-24">
+              <h2 className="text-xl font-semibold text-white mb-5">1. Auction modes</h2>
+              <div className="border border-white/10 rounded-md p-5 bg-white/[0.01] space-y-4 text-sm text-gray-300 leading-relaxed">
+                <p>Choose a format based on how large a squad you want to build. All three modes use virtual budgets and bids only; no real money is wagered.</p>
+                <div><h3 className="font-semibold text-white mb-1">MEGA</h3><p>Build a larger squad with a ₹120 crore virtual purse and a 25-player squad limit. MEGA requires at least 18 players for ranking eligibility. Qualified franchises submit a Playing XI and Impact Player choices before analysis.</p></div>
+                <div><h3 className="font-semibold text-white mb-1">SPRINT 11</h3><p>Build an 11-player squad using a ₹90 crore virtual purse. The squad limit is 11 players. Analysis compares the complete purchased squad; no Playing XI submission stage is required.</p></div>
+                <div><h3 className="font-semibold text-white mb-1">SPRINT 5</h3><p>Build a 5-player squad using a ₹60 crore virtual purse. The squad limit is 5 players. Analysis compares the complete purchased squad; no Playing XI submission stage is required.</p></div>
+                <p>Mode limits are enforced by the game. See the sections below for MEGA-specific auction, RTM and Playing XI rules.</p>
+              </div>
+            </section>
             <section id="mega-mode" className="scroll-mt-24">
-              <h2 className="text-xl font-semibold text-white mb-5">1. MEGA mode</h2>
+              <h2 className="text-xl font-semibold text-white mb-5">2. MEGA mode</h2>
               <div className="border border-white/10 rounded-md p-5 bg-white/[0.01] space-y-3 text-sm text-gray-300 leading-relaxed">
                 <p>MEGA mode is the full squad-building auction. Each franchise starts with a virtual purse of <strong className="text-white">₹120 crore</strong>.</p>
                 <ul className="list-disc pl-5 space-y-2">
@@ -111,7 +122,7 @@ const GameGuide = () => {
             </section>
 
             <section id="auction" className="scroll-mt-24">
-              <h2 className="text-xl font-semibold text-white mb-5">2. Auction & bidding</h2>
+              <h2 className="text-xl font-semibold text-white mb-5">3. Auction & bidding</h2>
               <div className="space-y-4 text-sm text-gray-300 leading-relaxed">
                 <p>Host a room and share its room code with friends. Each participant joins and selects an available franchise. During the auction, players are presented one at a time and franchises compete by placing bids before the timer expires.</p>
                 <div className="border border-white/10 rounded-md p-5 bg-white/[0.01] space-y-3">
@@ -127,7 +138,7 @@ const GameGuide = () => {
             </section>
 
             <section id="squad" className="scroll-mt-24">
-              <h2 className="text-xl font-semibold text-white mb-5">3. Squad rules</h2>
+              <h2 className="text-xl font-semibold text-white mb-5">4. Squad rules</h2>
               <div className="border border-white/10 rounded-md p-5 bg-white/[0.01]">
                 <ul className="list-disc pl-5 space-y-3 text-sm text-gray-300 leading-relaxed">
                   <li>Minimum squad size for MEGA mode qualification: <strong className="text-white">18 players</strong>.</li>
@@ -139,7 +150,7 @@ const GameGuide = () => {
             </section>
 
             <section id="rtm" className="scroll-mt-24">
-              <h2 className="text-xl font-semibold text-white mb-5">4. Retention (RTM) cards</h2>
+              <h2 className="text-xl font-semibold text-white mb-5">5. Retention (RTM) cards</h2>
               <div className="space-y-4 text-sm text-gray-300 leading-relaxed">
                 <p>Each franchise has two Retention To Match (RTM) cards. Eligibility is based on the player’s original IPL franchise, not simply the franchise that currently bids for the player.</p>
                 <ol className="list-decimal pl-5 space-y-3">
@@ -154,7 +165,7 @@ const GameGuide = () => {
             </section>
 
             <section id="playing-xi" className="scroll-mt-24">
-              <h2 className="text-xl font-semibold text-white mb-5">5. Playing XI submission</h2>
+              <h2 className="text-xl font-semibold text-white mb-5">6. Playing XI submission</h2>
               <div className="border border-white/10 rounded-md p-5 bg-white/[0.01] space-y-3 text-sm text-gray-300 leading-relaxed">
                 <p>This stage applies <strong className="text-white">only to MEGA mode</strong>. After the host ends the auction:</p>
                 <ul className="list-disc pl-5 space-y-2">
@@ -169,7 +180,7 @@ const GameGuide = () => {
             </section>
 
             <section id="rankings" className="scroll-mt-24">
-              <h2 className="text-xl font-semibold text-white mb-5">6. AI rankings</h2>
+              <h2 className="text-xl font-semibold text-white mb-5">7. AI rankings</h2>
               <div className="space-y-4 text-sm text-gray-300 leading-relaxed">
                 <p>After the MEGA mode submission stage, SSAUCTION analyses the eligible franchise teams and displays a ranked leaderboard.</p>
                 <ul className="list-disc pl-5 space-y-2">
@@ -185,7 +196,7 @@ const GameGuide = () => {
             </section>
 
             <section id="faq" className="scroll-mt-24">
-              <h2 className="text-xl font-semibold text-white mb-5">7. FAQ</h2>
+              <h2 className="text-xl font-semibold text-white mb-5">8. FAQ</h2>
               <div className="border-t border-white/10">
                 {faqs.map((faq, idx) => (
                   <div key={idx} className="border-b border-white/10">
