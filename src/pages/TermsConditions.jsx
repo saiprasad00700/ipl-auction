@@ -119,7 +119,7 @@ const TermsConditions = () => {
 
           <div className="mb-8 sm:mb-12 border-b border-white/10 pb-6 sm:pb-8">
             <h1 className="text-3xl sm:text-4xl font-bold text-white tracking-tight mb-4">Terms of Service</h1>
-            <p className="text-sm text-gray-500 mb-6">Last updated: November 15, 2026</p>
+            <p className="text-sm text-gray-500 mb-6">Last updated: December 1, 2026</p>
             <p className="text-base text-[#E5E5E5] leading-relaxed">
               These Terms of Service govern your use of SSAUCTION. By accessing or using the platform, you agree to be bound by these terms.
             </p>
