@@ -10,6 +10,10 @@ const AboutPage = () => (
       <p className="mt-3">The platform is free to use. All auction purses, player prices and bids are virtual game values. They are not real money, cannot be redeemed and are not used for betting or cash prizes. Any optional developer support is voluntary and is not required to use the game.</p>
     </section>
     <section>
+      <h2 className="text-xl font-semibold text-white mb-3">Project maintainer</h2>
+      <p>SS AUCTION is independently developed and maintained by NUKALA SAIPRASAD. The project is improved over time based on testing, bug reports and feedback from players. Public development work is maintained in the <a href="https://github.com/saiprasad00700/ipl-auction" target="_blank" rel="noreferrer" className="text-emerald-300 hover:underline">SS AUCTION source repository</a>.</p>
+    </section>
+    <section>
       <h2 className="text-xl font-semibold text-white mb-3">How the experience works</h2>
       <ul className="list-disc pl-5 space-y-2">
         <li>Create a room and share its code, or join an available room.</li>
