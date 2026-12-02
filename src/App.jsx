@@ -102,6 +102,9 @@ function App() {
                   <Route path="/contact" element={
                     <Suspense fallback={<PageFallback />}><ContactPage /></Suspense>
                   } />
+                  <Route path="/fair-play" element={
+                    <Suspense fallback={<PageFallback />}><FairPlayPage /></Suspense>
+                  } />
                   <Route path="/about" element={
                     <Suspense fallback={<PageFallback />}><AboutPage /></Suspense>
                   } />
