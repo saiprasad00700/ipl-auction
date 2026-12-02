@@ -87,7 +87,7 @@ const GameGuide = () => {
         <main className="flex-1 max-w-3xl w-full pb-20">
           <div className="mb-8 sm:mb-12 border-b border-white/10 pb-6 sm:pb-8">
             <h1 className="text-3xl sm:text-4xl font-bold text-white tracking-tight mb-4">SSAUCTION Rulebook</h1>
-            <p className="text-sm text-gray-500 mb-6">Last updated: December 1, 2026</p>
+            <p className="text-sm text-gray-500 mb-6">Last updated: December 2, 2026</p>
             <p className="text-base text-[#E5E5E5] leading-relaxed">Read the rules before starting an auction. This guide explains MEGA mode, bidding, squad requirements, RTM cards, Playing XI submission and AI rankings.</p>
           </div>
 
@@ -201,7 +201,7 @@ const GameGuide = () => {
               <div className="border-t border-white/10">
                 {faqs.map((faq, idx) => (
                   <div key={idx} className="border-b border-white/10">
-                    <button onClick={() => toggleFaq(idx)} className="w-full py-4 flex items-center justify-between text-left hover:text-white transition-colors text-[#E5E5E5] group">
+                    <button type="button" onClick={() => toggleFaq(idx)} aria-expanded={openFaq === idx} aria-controls={`guide-faq-answer-${idx}`} className="w-full py-4 flex items-center justify-between text-left hover:text-white transition-colors text-[#E5E5E5] group">
                       <span className="text-sm font-medium">{faq.q}</span>
                       <ChevronDown size={16} className={`text-gray-500 transition-transform duration-200 shrink-0 ${openFaq === idx ? 'rotate-180 text-white' : 'group-hover:text-gray-400'}`} />
                     </button>
