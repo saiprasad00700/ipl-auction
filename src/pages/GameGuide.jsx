@@ -207,7 +207,7 @@ const GameGuide = () => {
                     </button>
                     <AnimatePresence>
                       {openFaq === idx && (
-                        <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.2 }} className="overflow-hidden">
+                        <motion.div id={`guide-faq-answer-${idx}`} initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.2 }} className="overflow-hidden">
                           <div className="pb-4 text-sm text-gray-400 leading-relaxed">{faq.a}</div>
                         </motion.div>
                       )}
