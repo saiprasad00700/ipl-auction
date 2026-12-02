@@ -47,7 +47,7 @@ import { useQuota } from './QuotaContext';
 import { useConnectionAlert } from './ConnectionAlertContext';
 import { shouldReportConnectionTrouble } from '../lib/connectionAlerts';
 import { DEFAULT_BID_TIMER_SECONDS, MEGA_OVERSEAS_LIMIT, getNextBidAmount } from '../lib/auctionRules';
-import { autoSelectBestXI, PLAYING_XI_DEADLINE_MS, validatePlayingXIOptions } from '../lib/auctionWinnerRules';
+import { autoSelectBestXI, PLAYING_XI_DEADLINE_MS, validatePlayingXIOptions, RETENTION_DECISION_MS, RETENTION_CARDS_PER_FRANCHISE, canUseRetentionCard } from '../lib/auctionWinnerRules';
 
 
 const TEAMS = [
@@ -474,7 +474,6 @@ export const AuctionProvider = ({ children }) => {
       const preTeamsSnap = await get(ref(getRoomDatabase(roomId), `auctions/${roomId}/teams`));
       const preTeamsData = preTeamsSnap.exists() ? preTeamsSnap.val() : {};
       const { getPlayerOriginalFranchise } = await import('../data/playerOriginalFranchises');
-      const { RETENTION_DECISION_MS, RETENTION_CARDS_PER_FRANCHISE, canUseRetentionCard } = await import('../lib/auctionWinnerRules');
 
       // Claim the lot atomically. If an eligible original franchise manager is present,
       // pause settlement for the five-second retention decision before charging anyone.
@@ -937,12 +936,7 @@ export const AuctionProvider = ({ children }) => {
     // This covers a coordinator disconnect after live.status became "sold" but
     // before the team squad/budget or room roster counters finished syncing.
     if (live.status === 'sold' && live.highBidderId && live.playerId) {
-      const [retentionRules, playerFranchises] = await Promise.all([
-        import('../lib/auctionWinnerRules'),
-        import('../data/playerOriginalFranchises')
-      ]);
-      const { RETENTION_CARDS_PER_FRANCHISE } = retentionRules;
-      const { getPlayerOriginalFranchise } = playerFranchises;
+      const { getPlayerOriginalFranchise } = await import('../data/playerOriginalFranchises');
       const teamDetails = TEAMS.find((t) => t.id === live.highBidderTeamId);
       const teamRef = ref(getRoomDatabase(roomId), `auctions/${roomId}/teams/${roomId}_${live.highBidderId}`);
       const defaultBudget = Number(roomData.settings?.budget ?? 120);
