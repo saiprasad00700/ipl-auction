@@ -4,7 +4,7 @@ import { Home, ChevronRight } from 'lucide-react';
 import Footer from './Footer';
 import useDocumentTitle from '../hooks/useDocumentTitle';
 
-const PublicInfoLayout = ({ title, description, updated = 'November 15, 2026', children }) => {
+const PublicInfoLayout = ({ title, description, updated, children }) => {
   useDocumentTitle(title, description);
   return (
     <div className="min-h-screen bg-[#0E0F10] text-[#E5E5E5] font-sans flex flex-col">
@@ -24,7 +24,7 @@ const PublicInfoLayout = ({ title, description, updated = 'November 15, 2026', c
         <div className="border-b border-white/10 pb-7 mb-8">
           <p className="text-xs text-emerald-300 uppercase tracking-[0.2em] font-bold mb-3">SS AUCTION</p>
           <h1 className="text-3xl sm:text-4xl font-bold text-white tracking-tight mb-4">{title}</h1>
-          <p className="text-sm text-gray-500 mb-5">Last updated: {updated}</p>
+          {updated && <p className="text-sm text-gray-500 mb-5">Last updated: {updated}</p>}
           <p className="text-base text-gray-300 leading-relaxed">{description}</p>
         </div>
         <div className="space-y-8 text-sm sm:text-base text-gray-300 leading-relaxed">{children}</div>
