@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import PublicInfoLayout from '../components/PublicInfoLayout';
 
 const AIAnalysisPage = () => (
-  <PublicInfoLayout title="How AI Team Analysis Works" description="Learn how SS AUCTION uses available cricket statistics and an AI model to compare auction teams and produce game rankings.">
+  <PublicInfoLayout title="How AI Team Analysis Works" updated="December 2, 2026" description="Learn how SS AUCTION uses available cricket statistics and AI-assisted analysis to compare auction teams and produce game rankings.">
     <section>
       <h2 className="text-xl font-semibold text-white mb-3">Purpose of the analysis</h2>
       <p>AI-assisted analysis is a game feature. It compares the squads or Playing XIs created during an auction and produces a ranked results page with explanations, strengths and risks. It is not an official cricket ranking, a prediction of match outcomes or professional advice.</p>
@@ -26,6 +26,7 @@ const AIAnalysisPage = () => (
       <h2 className="text-xl font-semibold text-white mb-3">Data, AI limitations and user choices</h2>
       <p>SS AUCTION retrieves mapped recent IPL match records from its statistics database and sends relevant player and team information to the Google Gemini API for analysis. The submitted franchise names, player names, squad/Playing XI selections, Impact Player choices and attached performance statistics may be processed to generate rankings and explanations. The Privacy Policy explains the data handling and third-party services.</p>
       <p className="mt-3">Statistics coverage may be incomplete. Player roles, data mappings or model interpretations can be imperfect, and AI-generated explanations may contain errors. A rank is a result within this simulation and should not be treated as an objective or guaranteed measure of real-world team strength.</p>
+      <p className="mt-3">For the documented statistics coverage, public reference source and data limitations, read <Link to="/cricket-stats" className="text-emerald-300 hover:underline">Cricket Statistics and Data</Link>.</p>
       <p className="mt-3">Read the <Link to="/guide" className="text-emerald-300 hover:underline">Game Guide</Link> for squad rules and submission requirements, and the <Link to="/privacy" className="text-emerald-300 hover:underline">Privacy Policy</Link> for information about data processing.</p>
     </section>
   </PublicInfoLayout>
