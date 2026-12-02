@@ -344,21 +344,20 @@ const LandingPage = () => {
 
         <div className="text-center mb-6 sm:mb-8 z-10 relative w-full max-w-5xl px-2 sm:px-4 mt-8 sm:mt-10">
           <div className="ssauction-brand-motion inline-flex items-center rounded-2xl border border-emerald-300/30 bg-slate-950/55 px-5 py-2.5 mb-4 text-base sm:text-xl font-black tracking-[0.28em] text-transparent bg-clip-text bg-gradient-to-r from-white via-emerald-200 to-cyan-300 shadow-[0_0_28px_rgba(16,185,129,0.18)]"><span className="ssauction-brand-shine">SS AUCTION</span></div>
-          <h1 className="sr-only">
-            IPL Auction Simulator & Game - Live IPL Mega Auction 2026
-          </h1>
           <div className="inline-flex items-center gap-2 rounded-full border border-emerald-300/25 bg-emerald-300/[0.08] px-4 py-2 mb-5 text-[9px] sm:text-[10px] font-black uppercase tracking-[0.24em] text-emerald-200"><span className="h-2 w-2 rounded-full bg-emerald-300 shadow-[0_0_14px_rgba(110,231,183,0.8)]" /> Your auction. Your strategy. Your champions.</div>
-          <div className="text-3xl sm:text-5xl md:text-6xl lg:text-[76px] font-pixel leading-[1.08] text-balance bg-clip-text text-transparent bg-gradient-to-b from-white via-white to-slate-400">
-            CREATE YOUR
-          </div>
-          <div className="text-4xl sm:text-6xl md:text-7xl lg:text-[92px] font-pixel leading-[1.08] uppercase text-balance mt-1 bg-clip-text text-transparent bg-gradient-to-r from-emerald-300 via-emerald-400 to-cyan-300 drop-shadow-[0_8px_35px_rgba(16,185,129,0.22)]">
-            AUCTION ROOM
-          </div>
+          <h1 className="m-0">
+            <span className="block text-3xl sm:text-5xl md:text-6xl lg:text-[76px] font-pixel leading-[1.08] text-balance bg-clip-text text-transparent bg-gradient-to-b from-white via-white to-slate-400">
+              FREE ONLINE CRICKET AUCTION
+            </span>
+            <span className="block text-4xl sm:text-6xl md:text-7xl lg:text-[92px] font-pixel leading-[1.08] uppercase text-balance mt-1 bg-clip-text text-transparent bg-gradient-to-r from-emerald-300 via-emerald-400 to-cyan-300 drop-shadow-[0_8px_35px_rgba(16,185,129,0.22)]">
+              SIMULATOR
+            </span>
+          </h1>
 
           <p className="text-sm sm:text-base text-slate-300 font-medium max-w-2xl mx-auto mt-5 leading-relaxed px-1">
-            The ultimate multiplayer IPL auction simulator and game. Host live
-            IPL mega auctions with friends in real-time, choose your favorite
-            franchise, bid strategically, and build a championship T20 squad.
+            Create a cricket auction room, invite friends and compete in live
+            multiplayer bidding. Choose a franchise, manage a virtual purse,
+            build your T20 squad and review AI-assisted team analysis.
           </p>
 
           {/* Three-step visual story */}
@@ -530,6 +529,65 @@ const LandingPage = () => {
           </div>
           <p className="text-xs leading-relaxed text-slate-400 mt-5">SS AUCTION is not affiliated with, endorsed by or sponsored by the BCCI, IPL or any franchise. Team and player names are used for the fan-made simulation; trademarks belong to their respective owners.</p>
           <div className="flex flex-wrap gap-4 mt-5 text-sm font-semibold"><a href="/guide" className="text-emerald-300 hover:underline">Read the Game Guide</a><a href="/faq" className="text-emerald-300 hover:underline">Frequently Asked Questions</a><a href="/about" className="text-emerald-300 hover:underline">About the project</a></div>
+        </section>
+
+        <section className="z-10 relative w-full max-w-5xl mt-5 mb-4 rounded-2xl border border-white/10 bg-slate-950/45 p-5 sm:p-8 text-left">
+          <h2 className="text-xl sm:text-2xl font-black text-white mb-3">A free cricket auction game to play with friends</h2>
+          <p className="text-sm leading-relaxed text-slate-300">
+            SS AUCTION is an independent online cricket auction simulator for fans who enjoy the planning and excitement of building a team. Create a room for your group or join with a room code. Each participant chooses an available franchise and takes part in a shared auction, where every purchase affects the remaining virtual budget and squad options.
+          </p>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
+            <article className="rounded-xl border border-white/10 bg-white/[0.025] p-4">
+              <h3 className="font-bold text-white mb-2">Play together in real time</h3>
+              <p className="text-xs leading-relaxed text-slate-400">Host a room, invite your friends and follow the same auction as participants bid and build their squads.</p>
+            </article>
+            <article className="rounded-xl border border-white/10 bg-white/[0.025] p-4">
+              <h3 className="font-bold text-white mb-2">Plan your virtual budget</h3>
+              <p className="text-xs leading-relaxed text-slate-400">Compare player roles, keep track of your remaining purse and make choices within the squad limits of your selected mode.</p>
+            </article>
+            <article className="rounded-xl border border-white/10 bg-white/[0.025] p-4">
+              <h3 className="font-bold text-white mb-2">Review your team</h3>
+              <p className="text-xs leading-relaxed text-slate-400">Explore the site's AI-assisted squad analysis and learn how the game's MEGA mode handles Playing XI selection and team rankings.</p>
+            </article>
+          </div>
+          <div className="mt-7 border-t border-white/10 pt-6">
+            <h2 className="text-lg sm:text-xl font-black text-white mb-3">Learn more about cricket auctions</h2>
+            <p className="text-sm leading-relaxed text-slate-300 mb-4">New to virtual squad building? Explore these free guides and reference pages before your next room.</p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+              <Link to="/strategy" className="rounded-lg border border-white/10 p-3 text-emerald-300 hover:bg-white/5">Cricket auction strategy guide <span className="block text-xs text-slate-500 mt-1">Purse planning, squad balance and bidding discipline</span></Link>
+              <Link to="/guide" className="rounded-lg border border-white/10 p-3 text-emerald-300 hover:bg-white/5">Game rules and rulebook <span className="block text-xs text-slate-500 mt-1">Auction modes, squad limits and RTM rules</span></Link>
+              <Link to="/ai-analysis" className="rounded-lg border border-white/10 p-3 text-emerald-300 hover:bg-white/5">How AI team analysis works <span className="block text-xs text-slate-500 mt-1">Understand the analysis process and ranking inputs</span></Link>
+              <Link to="/glossary" className="rounded-lg border border-white/10 p-3 text-emerald-300 hover:bg-white/5">Cricket auction glossary <span className="block text-xs text-slate-500 mt-1">Learn common auction and cricket terms</span></Link>
+              <Link to="/cricket-stats" className="rounded-lg border border-white/10 p-3 text-emerald-300 hover:bg-white/5">Cricket statistics reference <span className="block text-xs text-slate-500 mt-1">Explore the player statistics used by the project</span></Link>
+              <Link to="/fair-play" className="rounded-lg border border-white/10 p-3 text-emerald-300 hover:bg-white/5">Fair play and community standards <span className="block text-xs text-slate-500 mt-1">Read the expectations for respectful play</span></Link>
+            </div>
+          </div>
+          <div className="mt-7 border-t border-white/10 pt-6">
+            <h2 className="text-lg sm:text-xl font-black text-white mb-3">Frequently asked questions</h2>
+            <div className="space-y-3">
+              <details className="rounded-lg border border-white/10 p-4">
+                <summary className="cursor-pointer font-semibold text-white">Is SS AUCTION free to play?</summary>
+                <p className="mt-2 text-sm leading-relaxed text-slate-400">Yes. SS AUCTION is presented as a free fan-made cricket auction simulation. All auction budgets and bids are virtual game values.</p>
+              </details>
+              <details className="rounded-lg border border-white/10 p-4">
+                <summary className="cursor-pointer font-semibold text-white">Can I play a cricket auction with my friends?</summary>
+                <p className="mt-2 text-sm leading-relaxed text-slate-400">Yes. Create a room and share its room code, or join a room using a code from its host. Participants can then choose an available franchise.</p>
+              </details>
+              <details className="rounded-lg border border-white/10 p-4">
+                <summary className="cursor-pointer font-semibold text-white">What auction formats are available?</summary>
+                <p className="mt-2 text-sm leading-relaxed text-slate-400">The game currently offers MEGA, SPRINT 11 and SPRINT 5 formats. Each format has its own virtual purse and squad limits.</p>
+              </details>
+              <details className="rounded-lg border border-white/10 p-4">
+                <summary className="cursor-pointer font-semibold text-white">Does SS AUCTION use real money?</summary>
+                <p className="mt-2 text-sm leading-relaxed text-slate-400">No. Bids, purses and player purchases are part of the game simulation. They have no real-world monetary value and are not real-money wagers.</p>
+              </details>
+              <details className="rounded-lg border border-white/10 p-4">
+                <summary className="cursor-pointer font-semibold text-white">Is SS AUCTION an official IPL or BCCI product?</summary>
+                <p className="mt-2 text-sm leading-relaxed text-slate-400">No. It is an independent fan-made project and is not affiliated with, endorsed by or sponsored by the BCCI, IPL or any franchise.</p>
+              </details>
+            </div>
+          </div>
+          <p className="mt-6 text-xs leading-relaxed text-slate-500">For project details, updates, privacy information or support, visit the <Link to="/about" className="text-emerald-300 hover:underline">About</Link>, <Link to="/updates" className="text-emerald-300 hover:underline">Updates</Link>, <Link to="/privacy" className="text-emerald-300 hover:underline">Privacy Policy</Link>, <Link to="/terms" className="text-emerald-300 hover:underline">Terms</Link> and <Link to="/contact" className="text-emerald-300 hover:underline">Contact</Link> pages.</p>
         </section>
         <Footer />
       </main>
