@@ -358,9 +358,24 @@ async function cleanupAbandonedRooms() {
           Number(room.createdAt || 0),
           messageActivity
         );
-        // Do not guess when a legacy room has no trustworthy timestamp.
+        // Older rooms may predate lastActivityAt/createdAt. Give those rooms
+        // one safe 10-minute grace period by initializing the timestamp once.
+        // Use a transaction so a real activity update arriving after this
+        // cleanup snapshot is never overwritten by the fallback timestamp.
         if (!Number.isFinite(lastActivityAt) || lastActivityAt <= 0) {
-          console.warn('[Room cleanup] Preserving room with missing/invalid activity timestamp:', roomId);
+          const roomRef = database.ref('auctions/' + roomId + '/room');
+          const initialized = await roomRef.transaction((currentRoom) => {
+            if (!currentRoom) return;
+            const existingActivity = Math.max(
+              Number(currentRoom.lastActivityAt || 0),
+              Number(currentRoom.createdAt || 0)
+            );
+            if (Number.isFinite(existingActivity) && existingActivity > 0) return;
+            return { ...currentRoom, lastActivityAt: now };
+          });
+          if (initialized.committed) {
+            console.log('[Room cleanup] Initialized missing activity timestamp; 10-minute grace started:', roomId);
+          }
           continue;
         }
         if (now - lastActivityAt < ROOM_IDLE_TIMEOUT_MS) continue;
