@@ -31,8 +31,8 @@ import useDocumentTitle from "../hooks/useDocumentTitle";
 
 const LandingPage = () => {
   useDocumentTitle(
-    "SSAUCTION | IPL Auction Simulator & Game",
-    "SS AUCTION is an independent fan-made cricket auction simulation. Create multiplayer rooms, invite friends, choose MEGA, SPRINT 11 or SPRINT 5, manage virtual budgets and build squads through live bidding.",
+    "SS AUCTION | Free Online Cricket Auction Simulator",
+    "Play SS AUCTION, a free independent cricket auction simulator. Create a room, invite friends, choose MEGA, SPRINT 11 or SPRINT 5, bid with virtual credits and build a cricket squad.",
   );
   const [selectedTeam, setSelectedTeam] = useState("MI");
   const [activeTab, setActiveTab] = useState("new");
