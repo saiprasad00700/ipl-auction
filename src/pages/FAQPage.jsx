@@ -20,14 +20,28 @@ const items = [
 ];
 
 const FAQPage = () => (
-  <PublicInfoLayout title="Frequently Asked Questions" description="Answers to common questions about rooms, auction modes, AI rankings, voice chat and the SS AUCTION platform.">
+  <PublicInfoLayout title="Frequently Asked Questions" updated="December 2, 2026" description="Answers to common questions about rooms, auction modes, AI rankings, voice chat and the SS AUCTION platform.">
     {items.map(([question, answer], index) => (
       <section key={question} className="border-b border-white/10 pb-6">
         <h2 className="text-lg font-semibold text-white mb-2">{index + 1}. {question}</h2>
         <p>{answer}</p>
       </section>
     ))}
-    <p>For detailed auction rules, visit the <Link to="/guide" className="text-emerald-300 hover:underline">Game Guide</Link>. For data handling, read the <Link to="/privacy" className="text-emerald-300 hover:underline">Privacy Policy</Link>.</p>
+    <section aria-labelledby="related-guides-heading" className="rounded-xl border border-white/10 bg-white/[0.02] p-5 sm:p-6">
+      <h2 id="related-guides-heading" className="text-xl font-semibold text-white mb-3">Explore the SS AUCTION guides</h2>
+      <p className="mb-4">These pages explain the rules, analysis and policies in more detail.</p>
+      <nav aria-label="Related SS AUCTION guides">
+        <ul className="grid gap-3 sm:grid-cols-2">
+          <li><Link to="/guide" className="text-emerald-300 hover:underline">Game Guide</Link><p className="text-sm text-gray-400">Auction formats, squad limits, bidding and Playing XI rules.</p></li>
+          <li><Link to="/strategy" className="text-emerald-300 hover:underline">Auction Strategy</Link><p className="text-sm text-gray-400">Practical tips for purse planning and balanced squads.</p></li>
+          <li><Link to="/ai-analysis" className="text-emerald-300 hover:underline">AI Team Analysis</Link><p className="text-sm text-gray-400">How the game compares teams and explains its rankings.</p></li>
+          <li><Link to="/cricket-stats" className="text-emerald-300 hover:underline">Cricket Statistics</Link><p className="text-sm text-gray-400">The performance data and limitations behind analysis.</p></li>
+          <li><Link to="/glossary" className="text-emerald-300 hover:underline">Cricket Auction Glossary</Link><p className="text-sm text-gray-400">Definitions of auction and squad-building terms.</p></li>
+          <li><Link to="/fair-play" className="text-emerald-300 hover:underline">Fair Play Guidelines</Link><p className="text-sm text-gray-400">Community expectations for safe, respectful play.</p></li>
+        </ul>
+      </nav>
+      <p className="mt-5 text-sm">For data handling, read the <Link to="/privacy" className="text-emerald-300 hover:underline">Privacy Policy</Link>. For help, visit <Link to="/contact" className="text-emerald-300 hover:underline">Contact</Link>.</p>
+    </section>
   </PublicInfoLayout>
 );
 
