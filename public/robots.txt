@@ -1,4 +1,9 @@
 User-agent: *
 Allow: /
+Disallow: /admin
+Disallow: /lobby/
+Disallow: /auction/
+Disallow: /summary/
+Disallow: /cinematic-preview
 
 Sitemap: https://ssauction.in/sitemap.xml
