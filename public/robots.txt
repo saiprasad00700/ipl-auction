@@ -1,3 +1,4 @@
+# Public information pages are crawlable. Keep private and app-only routes out of search and ad crawls.
 User-agent: *
 Allow: /
 Disallow: /admin
@@ -5,5 +6,25 @@ Disallow: /lobby/
 Disallow: /auction/
 Disallow: /summary/
 Disallow: /cinematic-preview
+Disallow: /api/
+
+# Allow Google's AdSense review and ad crawlers on public pages only.
+User-agent: Mediapartners-Google
+Allow: /
+Disallow: /admin
+Disallow: /lobby/
+Disallow: /auction/
+Disallow: /summary/
+Disallow: /cinematic-preview
+Disallow: /api/
+
+User-agent: Google-Display-Ads-Bot
+Allow: /
+Disallow: /admin
+Disallow: /lobby/
+Disallow: /auction/
+Disallow: /summary/
+Disallow: /cinematic-preview
+Disallow: /api/
 
 Sitemap: https://ssauction.in/sitemap.xml
