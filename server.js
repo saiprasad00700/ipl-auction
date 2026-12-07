@@ -115,7 +115,7 @@ async function serveStatic(req, res, pathname) {
     const bytes = await readFile(filePath);
     res.writeHead(200, {
       'Content-Type': MIME[path.extname(filePath).toLowerCase()] || 'application/octet-stream',
-      'Cache-Control': path.extname(filePath) === '.html' ? 'no-cache' : 'public, max-age=31536000, immutable'
+      'Cache-Control': path.basename(filePath).toLowerCase() === 'ads.txt' ? 'no-cache, max-age=0, must-revalidate' : (path.extname(filePath) === '.html' ? 'no-cache' : 'public, max-age=31536000, immutable')
     });
     res.end(bytes);
   } catch {
