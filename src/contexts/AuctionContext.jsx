@@ -60,8 +60,20 @@ const getMiniAuctionRetainedSquad = (teamId) => {
     // assigning the wrong cricketer to a franchise.
     const aliases = {
       "syedkhaleelahmed": "khaleelahmed",
-      "mohdsiraj": "mohammadsiraj",
-      "mohammedshami": "mdshami"
+      "mohdsiraj": "mohammedsiraj",
+      "mohammedshami": "mdshami",
+      "auqibdar": "auqibnabi",
+      "lungisaningidi": "lungingidi",
+      "gurnoorsinghbrar": "gurnoorbrar",
+      "mohdarshadkhan": "arshadkhan",
+      "rsaikishore": "saikishore",
+      "digveshrathi": "digveshsinghrathi",
+      "mitchellmarsh": "mitchmarsh",
+      "mitchellsantner": "mitchsantner",
+      "vyshakvijaykumar": "vijaykumarvyshak",
+      "yashrajpunja": "yashpunja",
+      "tnatarajan": "thangarasunatarajan",
+      "smaranravichandran": "ravichandransmaran"
     };
     if (!player && aliases[normalized]) player = IPL_PLAYERS.find((p) => normalizePlayerName(p.name) === aliases[normalized]);
     return player ? { id: player.id, bid: 0, retained: true } : null;
@@ -1972,10 +1984,17 @@ const markMessageSeen = useCallback(async (roomId, messageId, userId, seenBy) =>
     await set(ref(getRoomDatabase(roomId), `auctions/${roomId}/teams/${roomId}_${botUserId}`), null);
     // Update RTDB team node (0 Firestore cost in lobby!)
     const rtdbTeamSnap = await get(ref(getRoomDatabase(roomId), `auctions/${roomId}/teams/${roomId}_${userId}`));
+    const isMiniAuction = data.auctionType === 'mini';
+    const configuredBudget = Number(data.settings?.budget) || 130.0;
+    const miniPurseLeft = IPL_2026_RETAINED_PURSE_LEFT_CRORE[newTeamId];
+    const miniTeamState = isMiniAuction && Number.isFinite(miniPurseLeft)
+      ? { budgetRemaining: miniPurseLeft, spent: configuredBudget - miniPurseLeft, squad: getMiniAuctionRetainedSquad(newTeamId), retentionCardsRemaining: 0 }
+      : null;
     if (rtdbTeamSnap.exists()) {
       await updateRtdb(ref(getRoomDatabase(roomId), `auctions/${roomId}/teams/${roomId}_${userId}`), {
         teamId: newTeamId,
-        teamName: teamDetails?.name || 'Unknown'
+        teamName: teamDetails?.name || 'Unknown',
+        ...(miniTeamState || {})
       });
     } else {
       const teamDataToSet = {
@@ -1983,10 +2002,10 @@ const markMessageSeen = useCallback(async (roomId, messageId, userId, seenBy) =>
         userId: userId,
         teamId: newTeamId,
         teamName: teamDetails?.name || 'Unknown',
-        budgetRemaining: data.settings?.budget || 120.0,
-        spent: 0,
-        squad: [],
-        retentionCardsRemaining: 2
+        budgetRemaining: miniTeamState ? miniTeamState.budgetRemaining : (data.settings?.budget || 120.0),
+        spent: miniTeamState ? miniTeamState.spent : 0,
+        squad: miniTeamState ? miniTeamState.squad : [],
+        retentionCardsRemaining: isMiniAuction ? 0 : 2
       };
       await updateRtdb(ref(getRoomDatabase(roomId), `auctions/${roomId}/teams/${roomId}_${userId}`), teamDataToSet);
     }
