@@ -404,8 +404,8 @@ export const AuctionProvider = ({ children }) => {
       const roleIndices = nonMarqueeIndicesByRole[roleName];
       const shuffledRole = shuffleArray(roleIndices);
       
-      const limit = auctionType === 'mega' 
-        ? shuffledRole.length 
+      const limit = auctionType === 'mega' || auctionType === 'mini'
+        ? shuffledRole.length
         : Math.max(1, Math.ceil(shuffledRole.length * fraction));
         
       shuffledRole.slice(0, limit).forEach(idx => selectedPlayersByRole.add(idx));
