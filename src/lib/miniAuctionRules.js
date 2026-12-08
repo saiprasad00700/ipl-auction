@@ -2,6 +2,7 @@
 // retain their current limits and behavior.
 export const MINI_AUCTION_TYPE = 'mini';
 export const MINI_AUCTION_OVERSEAS_LIMIT = 8;
+export const MINI_AUCTION_SQUAD_LIMIT = 25;
 
 // The retention roster and retention prices must be sourced from the verified
 // 2026 IPL retention list and configured per franchise; never infer salaries.
@@ -32,9 +33,13 @@ export function countOverseasPlayers(squad, playerById) {
   }, 0);
 }
 
-export function canAddMiniAuctionPlayer({ squad, player, playerById, limit = MINI_AUCTION_OVERSEAS_LIMIT }) {
+export function canAddMiniAuctionPlayer({ squad, player, playerById, limit = MINI_AUCTION_OVERSEAS_LIMIT, squadLimit = MINI_AUCTION_SQUAD_LIMIT }) {
+  const roster = Array.isArray(squad) ? squad : [];
   if (!player || isMiniAuctionExcludedPlayer(player)) return { allowed: false, reason: 'Player is excluded or ineligible.' };
-  if (player.country !== 'IND' && countOverseasPlayers(squad, playerById) >= limit) {
+  if (roster.length >= squadLimit) return { allowed: false, reason: `Squad limit reached (${squadLimit}).` };
+  const playerId = String(player.id ?? '');
+  if (playerId && roster.some((entry) => String(typeof entry === 'string' ? entry : entry?.id ?? '') === playerId)) return { allowed: false, reason: 'Player is already in this squad.' };
+  if (player.country !== 'IND' && countOverseasPlayers(roster, playerById) >= limit) {
     return { allowed: false, reason: `Overseas player limit reached (${limit}).` };
   }
   return { allowed: true, reason: null };
