@@ -3,7 +3,7 @@
 // These are retention-window names, not a claim that each player remained
 // contracted through 2027. MINI AUCTION filters retired/ineligible players separately.
 export const IPL_2026_RETAINED_BY_FRANCHISE = Object.freeze({
-  CSK: ["Anshul Kamboj","Gurjapneet Singh","Jamie Overton","Mukesh Choudhary","Nathan Ellis","Noor Ahmad","Ramakrishna Ghosh","Sanju Samson","Ruturaj Gaikwad","Shivam Dube","Shreyas Gopal","Khaleel Ahmed","Ayush Mhatre","Dewald Brevis","Urvil Patel"],
+  CSK: ["Anshul Kamboj","Gurjapneet Singh","Jamie Overton","Mukesh Choudhary","Nathan Ellis","Noor Ahmad","Ramakrishna Ghosh","Sanju Samson","Ruturaj Gaikwad","Shivam Dube","Shreyas Gopal","Syed Khaleel Ahmed","Ayush Mhatre","Dewald Brevis","Urvil Patel"],
   DC: ["Abhishek Porel","Ajay Mandal","Ashutosh Sharma","Axar Patel","Dushmantha Chameera","Karun Nair","KL Rahul","Kuldeep Yadav","Madhav Tiwari","Mitchell Starc","Mukesh Kumar","Nitish Rana","Sameer Rizvi","T. Natarajan","Tripurana Vijay","Tristan Stubbs","Vipraj Nigam"],
   GT: ["Anuj Rawat","Glenn Phillips","Gurnoor Singh Brar","Ishant Sharma","Jayant Yadav","Jos Buttler","Kagiso Rabada","Kumar Kushagra","Manav Suthar","Mohammad Siraj","Mohd. Arshad Khan","Nishant Sindhu","Prasidh Krishna","R. Sai Kishore","Rahul Tewatia","Rashid Khan","Sai Sudharsan","Shahrukh Khan","Shubman Gill","Washington Sundar"],
   KKR: ["Ajinkya Rahane","Angkrish Raghuvanshi","Anukul Roy","Harshit Rana","Manish Pandey","Ramandeep Singh","Rinku Singh","Rovman Powell","Sunil Narine","Umran Malik","Vaibhav Arora","Varun Chakaravarthy"],
