@@ -840,6 +840,10 @@ export const AuctionProvider = ({ children }) => {
           const tData = current || {};
           const squad = Array.isArray(tData.squad) ? tData.squad : [];
           if (squad.some((p) => p?.id === auctionState.playerId)) return;
+          const purse = Number(tData.budgetRemaining ?? defaultBudget);
+          const salePrice = Number(auctionState.currentBid);
+          // Refuse invalid or unaffordable sales instead of silently clamping the purse.
+          if (!Number.isFinite(purse) || !Number.isFinite(salePrice) || salePrice < 0 || purse + 1e-9 < salePrice) return;
           return {
             ...tData,
             auctionId: roomId,
@@ -858,6 +862,23 @@ export const AuctionProvider = ({ children }) => {
         const finalTeamData = teamTx.snapshot?.exists() ? teamTx.snapshot.val() : null;
         teamSaleApplied = Boolean(teamTx.committed);
         newTeamData = finalTeamData;
+        if (!teamSaleApplied && !finalTeamData?.squad?.some((p) => p?.id === auctionState.playerId)) {
+          const rejectionTime = getSyncedTime();
+          await runTransactionRtdb(liveRef, (current) => {
+            if (!current || current.playerId !== auctionState.playerId || current.status !== 'sold'
+              || current.highBidderId !== auctionState.highBidderId) return;
+            current.status = 'unsold';
+            current.highBidderId = '';
+            current.highBidderName = 'No Bids';
+            current.highBidderTeamId = '';
+            current.currentBid = 0;
+            current.transitionDeadline = rejectionTime + 4500;
+            current.settlementRejected = 'insufficient_or_invalid_purse';
+            return current;
+          });
+          endingPlayerRef.current = false;
+          return;
+        }
 
         // Reconcile room-level counters from the committed team record, not by
         // incrementing a stale room snapshot. This also repairs the counters if a
@@ -1009,6 +1030,9 @@ export const AuctionProvider = ({ children }) => {
         const squad = Array.isArray(team.squad) ? team.squad : [];
         // A player in the squad means another client already applied the charge.
         if (squad.some((p) => p?.id === live.playerId)) return;
+        const purse = Number(team.budgetRemaining ?? defaultBudget);
+        const salePrice = Number(live.currentBid || 0);
+        if (!Number.isFinite(purse) || !Number.isFinite(salePrice) || salePrice < 0 || purse + 1e-9 < salePrice) return;
         return {
           ...team,
           auctionId: roomId,
@@ -1024,6 +1048,21 @@ export const AuctionProvider = ({ children }) => {
         };
       });
       const finalTeam = teamTx.snapshot?.exists() ? teamTx.snapshot.val() : null;
+      if (!teamTx.committed && !finalTeam?.squad?.some((p) => p?.id === live.playerId)) {
+        await runTransactionRtdb(liveRef, (current) => {
+          if (!current || current.playerId !== live.playerId || current.status !== 'sold'
+            || current.highBidderId !== live.highBidderId) return;
+          current.status = 'unsold';
+          current.highBidderId = '';
+          current.highBidderName = 'No Bids';
+          current.highBidderTeamId = '';
+          current.currentBid = 0;
+          current.transitionDeadline = getSyncedTime() + 4500;
+          current.settlementRejected = 'insufficient_or_invalid_purse';
+          return current;
+        });
+        return;
+      }
       if (!finalTeam) throw new Error('Sale recovery could not find or create the winning team record.');
 
       const playersRef = ref(getRoomDatabase(roomId), `auctions/${roomId}/room/players`);
