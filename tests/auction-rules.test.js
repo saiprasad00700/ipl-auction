@@ -8,7 +8,8 @@ import {
   LOW_BASE_PRICE_BID_INCREMENT_CRORE,
   DEFAULT_BID_TIMER_SECONDS,
   MEGA_OVERSEAS_LIMIT,
-  getNextBidAmount
+  getNextBidAmount,
+  squadContainsPlayer
 } from '../src/lib/auctionRules.js';
 
 test('mega auction defaults to a 15-second bid timer and eight overseas squad players', () => {
@@ -60,4 +61,12 @@ test('players with a base price below ₹1 crore use a ₹15 lakh increment rega
 
 test('rounds bid values to two decimal places', () => {
   assert.equal(getNextBidAmount(3.1, 1), 3.6);
+});
+
+
+test('settlement idempotency recognizes both legacy string and current object squad entries', () => {
+  assert.equal(squadContainsPlayer(['player-1', { id: 'player-2', bid: 2 }], 'player-1'), true);
+  assert.equal(squadContainsPlayer(['player-1', { id: 'player-2', bid: 2 }], 'player-2'), true);
+  assert.equal(squadContainsPlayer(['player-1', { id: 'player-2' }], 'player-3'), false);
+  assert.equal(squadContainsPlayer(null, 'player-1'), false);
 });
