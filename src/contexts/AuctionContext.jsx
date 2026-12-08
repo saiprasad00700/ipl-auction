@@ -61,6 +61,10 @@ const getMiniAuctionRetainedSquad = (teamId) => {
     const aliases = {
       "syedkhaleelahmed": "khaleelahmed",
       "mohammadsiraj": "mohammedsiraj",
+      "rs kishore": "saikishore",
+      "rajangadbawa": "rajbawa",
+      "harnoorpannu": "harnoorsingh",
+      "amanraoperala": "amanraoperala",
       "mohammedshami": "mdshami",
       "auqibdar": "auqibnabi",
       "lungisaningidi": "lungingidi",
