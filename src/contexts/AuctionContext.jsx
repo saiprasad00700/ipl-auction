@@ -1417,7 +1417,8 @@ export const AuctionProvider = ({ children }) => {
         }
 
         const roomAuctionType = currentRoomData.auctionType || 'mega';
-        const effectiveOverseasLimit = roomAuctionType === 'sprint5' ? 2
+        const effectiveOverseasLimit = roomAuctionType === 'mini' ? 8
+          : roomAuctionType === 'sprint5' ? 2
           : roomAuctionType === 'sprint11' ? 4 : MEGA_OVERSEAS_LIMIT;
         setCurrentAuction({ 
           id: auctionId, 
