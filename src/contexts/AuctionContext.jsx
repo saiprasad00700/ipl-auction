@@ -372,6 +372,18 @@ export const AuctionProvider = ({ children }) => {
     // Calculate target players
     let targetPlayers = IPL_PLAYERS.length;
     const miniRetainedNames = new Set(Object.values(IPL_2026_RETAINED_BY_FRANCHISE).flat().map(normalizePlayerName));
+    // Official retention spelling can differ from the canonical player dataset name.
+    // Add verified aliases so those retained players never leak into the auction pool.
+    const miniRetainedAliases = {
+      auqibdar: 'auqibnabi', lungisaningidi: 'lungingidi', gurnoorsinghbrar: 'gurnoorbrar',
+      mohammadsiraj: 'mohammedsiraj', mohdarshadkhan: 'arshadkhan', rsaikishore: 'saikishore',
+      digveshrathi: 'digveshsinghrathi', mitchellmarsh: 'mitchmarsh', mitchellsantner: 'mitchsantner',
+      rajangadbawa: 'rajbawa', harnoorpannu: 'harnoorsingh', vyshakvijaykumar: 'vijaykumarvyshak',
+      yashrajpunja: 'yashpunja', smaranravichandran: 'ravichandransmaran', tnatarajan: 'thangarasunatarajan'
+    };
+    Object.entries(miniRetainedAliases).forEach(([officialName, canonicalName]) => {
+      if (miniRetainedNames.has(officialName)) miniRetainedNames.add(canonicalName);
+    });
     const miniExcludedNames = new Set(['msdhoni','mahendrasinghdhoni']);
     const miniEligibleIndices = IPL_PLAYERS.map((p,i) => ({p,i})).filter(({p}) => !miniRetainedNames.has(normalizePlayerName(p.name)) && !miniExcludedNames.has(normalizePlayerName(p.name)) && p.retired !== true && p.miniAuctionEligible !== false).map(({i})=>i);
     if (auctionType === 'mini') targetPlayers = miniEligibleIndices.length;
