@@ -1457,8 +1457,9 @@ useEffect(() => {
                                                    const pid = typeof s === 'string' ? s : s.id;
                                                    const bidVal = typeof s === 'string' ? null : s.bid;
                                                    const rtmUsed = typeof s === 'object' && Boolean(s.rtmUsed);
+                                                   const retained = typeof s === 'object' && Boolean(s.retained);
                                                    const pInfo = IPL_PLAYERS.find(pl => pl.id === pid);
-                                                   return { ...pInfo, bidVal, rtmUsed };
+                                                   return { ...pInfo, bidVal, rtmUsed, retained };
                                                 });
 
                                                 const playersInRole = squadWithDisplayData.filter(p => p?.role === role);
@@ -1479,12 +1480,10 @@ useEffect(() => {
                                                                   <img src={p?.image} alt={p?.name || 'Player'} className="w-5 h-5 object-contain rounded bg-white/5" />
                                                                   <div className="overflow-hidden">
                                                                      <div className="flex items-center gap-1">
-                                                                        <div className="flex items-center gap-1 min-w-0"><h5 className="text-[10px] font-semibold text-gray-200 truncate max-w-[80px]">{p?.name}</h5>{p?.rtmUsed && <span className="shrink-0 rounded px-1 py-0.5 text-[7px] font-black uppercase tracking-wide text-amber-300 bg-amber-300/10 border border-amber-300/25">Used RTM</span>}</div> </div>
+                                                                        <div className="flex items-center gap-1 min-w-0"><h5 className="text-[10px] font-semibold text-gray-200 truncate max-w-[80px]">{p?.name}</h5>{p?.retained && <span className="shrink-0 rounded px-1 py-0.5 text-[7px] font-black uppercase tracking-wide text-emerald-300 bg-emerald-300/10 border border-emerald-300/25">RETAINED</span>}{p?.rtmUsed && <span className="shrink-0 rounded px-1 py-0.5 text-[7px] font-black uppercase tracking-wide text-amber-300 bg-amber-300/10 border border-amber-300/25">Used RTM</span></div> </div>
                                                                   </div>
                                                                </div>
-                                                               <span className="text-[9px] font-bold text-emerald-500">
-                                                                  ₹{p?.bidVal ? p.bidVal.toFixed(2) : (p?.basePrice || 0).toFixed(2)} Cr
-                                                               </span>
+                                                               {p?.retained ? <span className="text-[8px] font-black uppercase tracking-wide text-emerald-300">Retained</span> : <span className="text-[9px] font-bold text-emerald-500">₹{p?.bidVal ? p.bidVal.toFixed(2) : (p?.basePrice || 0).toFixed(2)} Cr</span>}
                                                             </div>
                                                          ))}
                                                       </div>
