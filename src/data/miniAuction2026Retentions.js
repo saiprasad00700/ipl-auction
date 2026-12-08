@@ -17,4 +17,4 @@ export const IPL_2027_REMAINING_PURSE_CRORE = Object.freeze({CSK:28.05,DC:39.50,
 export const IPL_2026_RETAINED_BY_FRANCHISE = IPL_2027_RETAINED_BY_FRANCHISE;
 export const IPL_2026_RETAINED_PURSE_LEFT_CRORE = IPL_2027_REMAINING_PURSE_CRORE;
 export const MINI_AUCTION_RETIRED_EXCLUSIONS = Object.freeze(["MS Dhoni","Mahendra Singh Dhoni"]);
-export const normalizePlayerName = (name) => String(name || "").normalize("NFKD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-z0-9]/gi,"").toLowerCase();
+export const normalizePlayerName = (name) => String(name || "").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]/gi,"").toLowerCase();
