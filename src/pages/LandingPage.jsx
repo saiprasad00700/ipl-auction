@@ -980,7 +980,7 @@ const LandingPage = () => {
                     >
                       {auctionType === "mini" && <div className="absolute top-2 right-2 text-white"><Check size={10} strokeWidth={3} /></div>}
                       <div className="flex items-center gap-1 sm:gap-2 mb-1"><Trophy size={12} className="text-amber-300" /><span className="text-[8px] sm:text-[10px] font-black uppercase tracking-tight">Mini</span></div>
-                      <div className="space-y-0.5 text-[7px] sm:text-[8px] font-bold text-gray-400 uppercase tracking-wide"><div>2027 retention baseline</div><div>₹130 Cr salary cap</div></div>
+                      <div className="space-y-0.5 text-[7px] sm:text-[8px] font-bold text-gray-400 uppercase tracking-wide"><div>2027 retention baseline</div><div>₹130 Cr cap · retained salary deducted</div></div>
                     </button>
                   </div>
                 </div>
@@ -1079,7 +1079,7 @@ const LandingPage = () => {
                       <div key={room.roomId} className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.025] p-3">
                         <div className="min-w-0 flex-1">
                           <p className="truncate text-[10px] font-black text-white">{room.hostName}'s Room</p>
-                          <p className="mt-1 text-[9px] text-gray-400"><span className={room.status === "active" ? "text-emerald-300" : "text-blue-300"}>{room.status === "active" ? "LIVE" : "WAITING"}</span>{" · "}{room.auctionType === "sprint11" ? "Classic" : room.auctionType === "sprint5" ? "Sprint" : "Mega"}</p>
+                          <p className="mt-1 text-[9px] text-gray-400"><span className={room.status === "active" ? "text-emerald-300" : "text-blue-300"}>{room.status === "active" ? "LIVE" : "WAITING"}</span>{" · "}{room.auctionType === "mini" ? "Mini Auction" : room.auctionType === "sprint11" ? "Classic" : room.auctionType === "sprint5" ? "Sprint" : "Mega"}</p>
                           <div className="mt-1.5 flex flex-wrap items-center gap-2">
                             <span className="font-mono text-[9px] tracking-widest text-emerald-300">{room.roomId}</span>
                             <span className={`rounded-md border px-1.5 py-0.5 text-[7px] font-black tracking-wider ${room.serverId === "2" ? "border-cyan-400/30 bg-cyan-400/10 text-cyan-200" : "border-emerald-400/25 bg-emerald-400/10 text-emerald-200"}`}>
