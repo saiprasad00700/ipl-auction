@@ -47,7 +47,7 @@ import { useAuth } from './AuthContext';
 import { useQuota } from './QuotaContext';
 import { useConnectionAlert } from './ConnectionAlertContext';
 import { shouldReportConnectionTrouble } from '../lib/connectionAlerts';
-import { DEFAULT_BID_TIMER_SECONDS, MEGA_OVERSEAS_LIMIT, getNextBidAmount } from '../lib/auctionRules';
+import { DEFAULT_BID_TIMER_SECONDS, MEGA_OVERSEAS_LIMIT, getNextBidAmount, squadContainsPlayer } from '../lib/auctionRules';
 import { autoSelectBestXI, PLAYING_XI_DEADLINE_MS, validatePlayingXIOptions, RETENTION_DECISION_MS, RETENTION_CARDS_PER_FRANCHISE, canUseRetentionCard } from '../lib/auctionWinnerRules';
 
 
@@ -839,7 +839,7 @@ export const AuctionProvider = ({ children }) => {
         const teamTx = await runTransactionRtdb(teamRef, (current) => {
           const tData = current || {};
           const squad = Array.isArray(tData.squad) ? tData.squad : [];
-          if (squad.some((p) => p?.id === auctionState.playerId)) return;
+          if (squadContainsPlayer(squad, auctionState.playerId)) return;
           const purse = Number(tData.budgetRemaining ?? defaultBudget);
           const salePrice = Number(auctionState.currentBid);
           const squadLimit = Number(roomData.squadLimit || 25);
@@ -872,7 +872,7 @@ export const AuctionProvider = ({ children }) => {
         const finalTeamData = teamTx.snapshot?.exists() ? teamTx.snapshot.val() : null;
         teamSaleApplied = Boolean(teamTx.committed);
         newTeamData = finalTeamData;
-        if (!teamSaleApplied && !finalTeamData?.squad?.some((p) => p?.id === auctionState.playerId)) {
+        if (!teamSaleApplied && !squadContainsPlayer(finalTeamData?.squad, auctionState.playerId)) {
           const rejectionTime = getSyncedTime();
           await runTransactionRtdb(liveRef, (current) => {
             if (!current || current.playerId !== auctionState.playerId || current.status !== 'sold'
@@ -1039,7 +1039,7 @@ export const AuctionProvider = ({ children }) => {
         const team = current || {};
         const squad = Array.isArray(team.squad) ? team.squad : [];
         // A player in the squad means another client already applied the charge.
-        if (squad.some((p) => p?.id === live.playerId)) return;
+        if (squadContainsPlayer(squad, live.playerId)) return;
         const purse = Number(team.budgetRemaining ?? defaultBudget);
         const salePrice = Number(live.currentBid || 0);
         const squadLimit = Number(roomData.squadLimit || 25);
@@ -1067,7 +1067,7 @@ export const AuctionProvider = ({ children }) => {
         };
       });
       const finalTeam = teamTx.snapshot?.exists() ? teamTx.snapshot.val() : null;
-      if (!teamTx.committed && !finalTeam?.squad?.some((p) => p?.id === live.playerId)) {
+      if (!teamTx.committed && !squadContainsPlayer(finalTeam?.squad, live.playerId)) {
         await runTransactionRtdb(liveRef, (current) => {
           if (!current || current.playerId !== live.playerId || current.status !== 'sold'
             || current.highBidderId !== live.highBidderId) return;
