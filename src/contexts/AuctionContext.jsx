@@ -60,7 +60,7 @@ const getMiniAuctionRetainedSquad = (teamId) => {
     // assigning the wrong cricketer to a franchise.
     const aliases = {
       "syedkhaleelahmed": "khaleelahmed",
-      "mohdsiraj": "mohammedsiraj",
+      "mohammadsiraj": "mohammedsiraj",
       "mohammedshami": "mdshami",
       "auqibdar": "auqibnabi",
       "lungisaningidi": "lungingidi",
