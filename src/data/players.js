@@ -4608,7 +4608,7 @@ export const IPL_PLAYERS = [
       "runs": 0,
       "sr": 0
     },
-  }
+  },
   {
     "id": "p_922",
     "name": "Aman Rao Perala",
