@@ -192,6 +192,20 @@ export const AuctionProvider = ({ children }) => {
     const budget = isSprint5 ? 60.0 : isSprint11 ? 90.0 : isMiniAuction ? 130.0 : 120.0;
     const squadLimit = isSprint5 ? 5 : isSprint11 ? 11 : 25;
     const overseasLimit = isMiniAuction ? 8 : isSprint5 ? 2 : isSprint11 ? 4 : MEGA_OVERSEAS_LIMIT;
+    // Fail closed rather than silently creating a franchise with missing retained players.
+    // The source list is official IPL 2027 retention data; every listed name must map
+    // to one canonical catalogue player before the room is created.
+    const miniRetainedSquad = isMiniAuction ? getMiniAuctionRetainedSquad(playerDetails.team) : [];
+    if (isMiniAuction) {
+      const expectedRetainedCount = (IPL_2026_RETAINED_BY_FRANCHISE[playerDetails.team] || []).length;
+      if (!playerDetails.team || expectedRetainedCount === 0 || miniRetainedSquad.length !== expectedRetainedCount) {
+        throw new Error(`Mini Auction retention data is incomplete for ${playerDetails.team || 'this franchise'} (${miniRetainedSquad.length}/${expectedRetainedCount} matched). Room creation stopped to protect roster and purse integrity.`);
+      }
+      const purseLeft = IPL_2026_RETAINED_PURSE_LEFT_CRORE[playerDetails.team];
+      if (!Number.isFinite(purseLeft) || purseLeft < 0 || purseLeft > budget) {
+        throw new Error(`Invalid official Mini Auction purse baseline for ${playerDetails.team}.`);
+      }
+    }
 
     // Claim the room atomically first. A duplicate code must never overwrite an existing auction.
     const rtdbRoomRef = ref(roomDatabase, `auctions/${roomId}/room`);
@@ -218,7 +232,7 @@ export const AuctionProvider = ({ children }) => {
       if (isPublic) await set(publicRoomRef, { roomId, hostId: userId, hostName: playerDetails.name || 'Auction host', status: 'waiting', auctionType, createdAt: Date.now() });
       if (playerDetails.team) {
         const miniPurseLeft = IPL_2026_RETAINED_PURSE_LEFT_CRORE[playerDetails.team];
-        const miniSquad = isMiniAuction ? getMiniAuctionRetainedSquad(playerDetails.team) : [];
+        const miniSquad = miniRetainedSquad;
         await set(rtdbTeamRef, {
           auctionId: roomId, userId, teamId: playerDetails.team, teamName: teamDetails?.name || 'Unknown',
           budgetRemaining: isMiniAuction && Number.isFinite(miniPurseLeft) ? miniPurseLeft : budget,
@@ -243,7 +257,7 @@ export const AuctionProvider = ({ children }) => {
         teamId: playerDetails.team || '',
         teamName: teamDetails?.name || 'Unknown',
         mode: auctionType, status: 'waiting', createdAt: Date.now(),
-        spent: isMiniAuction && Number.isFinite(IPL_2026_RETAINED_PURSE_LEFT_CRORE[playerDetails.team]) ? budget - IPL_2026_RETAINED_PURSE_LEFT_CRORE[playerDetails.team] : 0, budgetRemaining: isMiniAuction && Number.isFinite(IPL_2026_RETAINED_PURSE_LEFT_CRORE[playerDetails.team]) ? IPL_2026_RETAINED_PURSE_LEFT_CRORE[playerDetails.team] : budget, squad: isMiniAuction ? getMiniAuctionRetainedSquad(playerDetails.team) : []
+        spent: isMiniAuction && Number.isFinite(IPL_2026_RETAINED_PURSE_LEFT_CRORE[playerDetails.team]) ? budget - IPL_2026_RETAINED_PURSE_LEFT_CRORE[playerDetails.team] : 0, budgetRemaining: isMiniAuction && Number.isFinite(IPL_2026_RETAINED_PURSE_LEFT_CRORE[playerDetails.team]) ? IPL_2026_RETAINED_PURSE_LEFT_CRORE[playerDetails.team] : budget, squad: miniRetainedSquad
       });
     } catch (historyError) {
       console.warn('Could not save room history entry:', historyError?.message || historyError);
