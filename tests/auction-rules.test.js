@@ -69,4 +69,7 @@ test('settlement idempotency recognizes both legacy string and current object sq
   assert.equal(squadContainsPlayer(['player-1', { id: 'player-2', bid: 2 }], 'player-2'), true);
   assert.equal(squadContainsPlayer(['player-1', { id: 'player-2' }], 'player-3'), false);
   assert.equal(squadContainsPlayer(null, 'player-1'), false);
+  assert.equal(squadContainsPlayer([{ id: 123 }, 'player-2'], '123'), true);
+  assert.equal(squadContainsPlayer([123], 123), true);
+  assert.equal(squadContainsPlayer([{ id: null }], 'null'), false);
 });
