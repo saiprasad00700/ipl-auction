@@ -842,8 +842,18 @@ export const AuctionProvider = ({ children }) => {
           if (squad.some((p) => p?.id === auctionState.playerId)) return;
           const purse = Number(tData.budgetRemaining ?? defaultBudget);
           const salePrice = Number(auctionState.currentBid);
-          // Refuse invalid or unaffordable sales instead of silently clamping the purse.
-          if (!Number.isFinite(purse) || !Number.isFinite(salePrice) || salePrice < 0 || purse + 1e-9 < salePrice) return;
+          const squadLimit = Number(roomData.squadLimit || 25);
+          const overseasLimit = roomData.auctionType === 'mini' ? 8 : Number(roomData.overseasLimit || MEGA_OVERSEAS_LIMIT);
+          const playerInfo = IPL_PLAYERS.find((p) => p.id === auctionState.playerId);
+          const overseasCount = squad.reduce((count, entry) => {
+            const info = IPL_PLAYERS.find((p) => p.id === (typeof entry === 'string' ? entry : entry?.id));
+            return count + (info && info.country !== 'IND' ? 1 : 0);
+          }, 0);
+          const isNewOverseas = Boolean(playerInfo && playerInfo.country !== 'IND');
+          // Settlement is authoritative: stale client checks cannot bypass purse,
+          // roster-size, or overseas constraints.
+          if (!Number.isFinite(purse) || !Number.isFinite(salePrice) || salePrice < 0 || purse + 1e-9 < salePrice
+            || squad.length >= squadLimit || (isNewOverseas && overseasCount >= overseasLimit)) return;
           return {
             ...tData,
             auctionId: roomId,
@@ -1032,7 +1042,16 @@ export const AuctionProvider = ({ children }) => {
         if (squad.some((p) => p?.id === live.playerId)) return;
         const purse = Number(team.budgetRemaining ?? defaultBudget);
         const salePrice = Number(live.currentBid || 0);
-        if (!Number.isFinite(purse) || !Number.isFinite(salePrice) || salePrice < 0 || purse + 1e-9 < salePrice) return;
+        const squadLimit = Number(roomData.squadLimit || 25);
+        const overseasLimit = roomData.auctionType === 'mini' ? 8 : Number(roomData.overseasLimit || MEGA_OVERSEAS_LIMIT);
+        const playerInfo = IPL_PLAYERS.find((p) => p.id === live.playerId);
+        const overseasCount = squad.reduce((count, entry) => {
+          const info = IPL_PLAYERS.find((p) => p.id === (typeof entry === 'string' ? entry : entry?.id));
+          return count + (info && info.country !== 'IND' ? 1 : 0);
+        }, 0);
+        const isNewOverseas = Boolean(playerInfo && playerInfo.country !== 'IND');
+        if (!Number.isFinite(purse) || !Number.isFinite(salePrice) || salePrice < 0 || purse + 1e-9 < salePrice
+          || squad.length >= squadLimit || (isNewOverseas && overseasCount >= overseasLimit)) return;
         return {
           ...team,
           auctionId: roomId,
