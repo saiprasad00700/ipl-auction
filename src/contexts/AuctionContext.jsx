@@ -1742,7 +1742,7 @@ const markMessageSeen = useCallback(async (roomId, messageId, userId, seenBy) =>
     // Overseas limit check
     const player = IPL_PLAYERS.find(p => p.id === currentAuction.currentAuction?.playerId);
     const isOverseas = player && player.country !== 'IND';
-    const overseasLimit = currentAuction.overseasLimit || MEGA_OVERSEAS_LIMIT;
+    const overseasLimit = currentAuction.auctionType === 'mini' ? 8 : (currentAuction.overseasLimit || MEGA_OVERSEAS_LIMIT);
     if (isOverseas && team.squad) {
       const currentOverseasCount = team.squad.reduce((count, s) => {
         const pInfo = IPL_PLAYERS.find(p => p.id === (typeof s === 'string' ? s : s.id));
@@ -2635,7 +2635,7 @@ const markMessageSeen = useCallback(async (roomId, messageId, userId, seenBy) =>
   const lastBotRtmActionRef = React.useRef(null);
 
   useEffect(() => {
-    if (!currentAuction || !user || currentAuction.hostId !== user.uid) return;
+    if (!currentAuction || currentAuction.auctionType === 'mini' || !user || currentAuction.hostId !== user.uid) return;
     const live = currentAuction.currentAuction;
     const offer = live?.retentionOffer;
     if (live?.status !== 'processing_sale' || offer?.status !== 'pending') return;
