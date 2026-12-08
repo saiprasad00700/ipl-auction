@@ -418,12 +418,6 @@ export const AuctionProvider = ({ children }) => {
     const auctionPoolIndices = auctionType === 'mini'
       ? miniEligibleIndices
       : [...selectedPlayersByRole];
-    // Mini Auction's target pool is the full eligible catalogue, not a sampled
-    // Sprint-sized subset. Preserve normal randomized, set-ordered lots.
-    if (auctionType === 'mini') {
-      selectedPlayersByRole.clear();
-      miniEligibleIndices.forEach((index) => selectedPlayersByRole.add(index));
-    }
     let randomizedIndices = [];
     sets.forEach(setName => {
       // Only include players from this set who were selected in the role balancing phase
