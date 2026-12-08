@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { IPL_PLAYERS } from '../src/data/players.js';
-import { IPL_2026_RETAINED_BY_FRANCHISE } from '../src/data/miniAuction2026Retentions.js';
+import { IPL_2026_RETAINED_BY_FRANCHISE, IPL_2026_RETAINED_PURSE_LEFT_CRORE } from '../src/data/miniAuction2026Retentions.js';
 import { getMiniAuctionEligiblePlayerIndices, countOverseasPlayers, canAddMiniAuctionPlayer } from '../src/lib/miniAuctionRules.js';
 
 const normalize = (name) => String(name || '').normalize('NFKD')
@@ -61,5 +61,13 @@ test('Mini Auction rejects duplicate player IDs within a franchise', () => {
   const roster = [{ id: 'already', retained: true }];
   assert.deepEqual(canAddMiniAuctionPlayer({ squad: roster, player: { id: 'already', country: 'IND' }, playerById: () => ({ country: 'IND' }) }), {
     allowed: false, reason: 'Player is already in this squad.'
+  });
+});
+
+
+test('Mini Auction purse baseline matches official 2027 IPL available-purse figures', () => {
+  assert.deepEqual(IPL_2026_RETAINED_PURSE_LEFT_CRORE, {
+    CSK: 28.05, DC: 39.50, GT: 8.75, KKR: 41.65, LSG: 47.45,
+    MI: 30.25, PBKS: 18.60, RCB: 14.15, RR: 27.05, SRH: 40.15
   });
 });
