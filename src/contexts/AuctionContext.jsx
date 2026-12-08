@@ -174,7 +174,7 @@ export const AuctionProvider = ({ children }) => {
     const isSprint11 = auctionType === 'sprint11';
     const isMiniAuction = auctionType === 'mini';
     
-    const budget = isSprint5 ? 60.0 : isSprint11 ? 90.0 : 120.0;
+    const budget = isSprint5 ? 60.0 : isSprint11 ? 90.0 : isMiniAuction ? 130.0 : 120.0;
     const squadLimit = isSprint5 ? 5 : isSprint11 ? 11 : 25;
     const overseasLimit = isMiniAuction ? 8 : isSprint5 ? 2 : isSprint11 ? 4 : MEGA_OVERSEAS_LIMIT;
 
@@ -228,7 +228,7 @@ export const AuctionProvider = ({ children }) => {
         teamId: playerDetails.team || '',
         teamName: teamDetails?.name || 'Unknown',
         mode: auctionType, status: 'waiting', createdAt: Date.now(),
-        spent: 0, budgetRemaining: budget, squad: []
+        spent: isMiniAuction && Number.isFinite(IPL_2026_RETAINED_PURSE_LEFT_CRORE[playerDetails.team]) ? budget - IPL_2026_RETAINED_PURSE_LEFT_CRORE[playerDetails.team] : 0, budgetRemaining: isMiniAuction && Number.isFinite(IPL_2026_RETAINED_PURSE_LEFT_CRORE[playerDetails.team]) ? IPL_2026_RETAINED_PURSE_LEFT_CRORE[playerDetails.team] : budget, squad: isMiniAuction ? getMiniAuctionRetainedSquad(playerDetails.team) : []
       });
     } catch (historyError) {
       console.warn('Could not save room history entry:', historyError?.message || historyError);
@@ -268,9 +268,9 @@ export const AuctionProvider = ({ children }) => {
             user_id: userId,
             team_id: playerDetails.team,
             team_name: teamDetails?.name || 'Unknown',
-            budget_remaining: budget,
-            spent: 0,
-            squad: []
+            budget_remaining: isMiniAuction && Number.isFinite(IPL_2026_RETAINED_PURSE_LEFT_CRORE[playerDetails.team]) ? IPL_2026_RETAINED_PURSE_LEFT_CRORE[playerDetails.team] : budget,
+            spent: isMiniAuction && Number.isFinite(IPL_2026_RETAINED_PURSE_LEFT_CRORE[playerDetails.team]) ? budget - IPL_2026_RETAINED_PURSE_LEFT_CRORE[playerDetails.team] : 0,
+            squad: isMiniAuction ? getMiniAuctionRetainedSquad(playerDetails.team) : []
           });
         }
       }
@@ -357,6 +357,10 @@ export const AuctionProvider = ({ children }) => {
 
     // Calculate target players
     let targetPlayers = IPL_PLAYERS.length;
+    const miniRetainedNames = new Set(Object.values(IPL_2026_RETAINED_BY_FRANCHISE).flat().map(normalizePlayerName));
+    const miniExcludedNames = new Set(['msdhoni','mahendrasinghdhoni']);
+    const miniEligibleIndices = IPL_PLAYERS.map((p,i) => ({p,i})).filter(({p}) => !miniRetainedNames.has(normalizePlayerName(p.name)) && !miniExcludedNames.has(normalizePlayerName(p.name))).map(({i})=>i);
+    if (auctionType === 'mini') targetPlayers = miniEligibleIndices.length;
     if (auctionType === 'sprint11') targetPlayers = 150;
     else if (auctionType === 'sprint5') targetPlayers = 75;
     else if (auctionType === 'mini') targetPlayers = IPL_PLAYERS.length;
@@ -366,6 +370,7 @@ export const AuctionProvider = ({ children }) => {
     const nonMarqueeIndicesByRole = {};
     
     IPL_PLAYERS.forEach((p, i) => {
+      if (auctionType === 'mini' && !miniEligibleIndices.includes(i)) return;
       if (p.set.includes('Marquee')) {
         marqueeIndices.push(i);
       } else {
@@ -379,7 +384,7 @@ export const AuctionProvider = ({ children }) => {
 
     // Calculate fraction based on target players for NON-MARQUEE only
     const nonMarqueeTarget = Math.max(0, targetPlayers - marqueeIndices.length);
-    const nonMarqueeTotal = IPL_PLAYERS.length - marqueeIndices.length;
+    const nonMarqueeTotal = (auctionType === 'mini' ? miniEligibleIndices.length : IPL_PLAYERS.length) - marqueeIndices.length;
     const fraction = nonMarqueeTotal > 0 ? (nonMarqueeTarget / nonMarqueeTotal) : 1;
 
     // 2. Select NON-MARQUEE players proportionally by ROLE
