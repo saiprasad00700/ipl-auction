@@ -1217,15 +1217,18 @@ export const AuctionProvider = ({ children }) => {
     if (playerDetails.team) {
       const rtdbTeamSnap = await get(ref(roomDatabase, `auctions/${roomId}/teams/${roomId}_${userId}`));
       if (!rtdbTeamSnap.exists()) {
+        const isMiniAuction = data.auctionType === 'mini';
+        const miniPurseLeft = IPL_2026_RETAINED_PURSE_LEFT_CRORE[playerDetails.team];
+        const miniSquad = isMiniAuction ? getMiniAuctionRetainedSquad(playerDetails.team) : [];
         const teamDataToSet = {
           auctionId: roomId,
           userId: userId,
           teamId: playerDetails.team,
           teamName: teamDetails?.name || 'Unknown',
-          budgetRemaining: data.settings?.budget || 120.0,
-          spent: 0,
-          squad: [],
-          retentionCardsRemaining: 2
+          budgetRemaining: isMiniAuction && Number.isFinite(miniPurseLeft) ? miniPurseLeft : (data.settings?.budget || 120.0),
+          spent: isMiniAuction && Number.isFinite(miniPurseLeft) ? 130.0 - miniPurseLeft : 0,
+          squad: miniSquad,
+          retentionCardsRemaining: isMiniAuction ? 0 : 2
         };
         await updateRtdb(ref(roomDatabase, `auctions/${roomId}/teams/${roomId}_${userId}`), teamDataToSet);
       } else {
