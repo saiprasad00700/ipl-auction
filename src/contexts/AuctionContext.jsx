@@ -359,11 +359,10 @@ export const AuctionProvider = ({ children }) => {
     let targetPlayers = IPL_PLAYERS.length;
     const miniRetainedNames = new Set(Object.values(IPL_2026_RETAINED_BY_FRANCHISE).flat().map(normalizePlayerName));
     const miniExcludedNames = new Set(['msdhoni','mahendrasinghdhoni']);
-    const miniEligibleIndices = IPL_PLAYERS.map((p,i) => ({p,i})).filter(({p}) => !miniRetainedNames.has(normalizePlayerName(p.name)) && !miniExcludedNames.has(normalizePlayerName(p.name))).map(({i})=>i);
+    const miniEligibleIndices = IPL_PLAYERS.map((p,i) => ({p,i})).filter(({p}) => !miniRetainedNames.has(normalizePlayerName(p.name)) && !miniExcludedNames.has(normalizePlayerName(p.name)) && p.retired !== true && p.miniAuctionEligible !== false).map(({i})=>i);
     if (auctionType === 'mini') targetPlayers = miniEligibleIndices.length;
-    if (auctionType === 'sprint11') targetPlayers = 150;
+    else if (auctionType === 'sprint11') targetPlayers = 150;
     else if (auctionType === 'sprint5') targetPlayers = 75;
-    else if (auctionType === 'mini') targetPlayers = IPL_PLAYERS.length;
 
     // 1. Identify Marquee vs Non-Marquee players
     const marqueeIndices = [];
