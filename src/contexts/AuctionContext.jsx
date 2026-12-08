@@ -526,7 +526,7 @@ export const AuctionProvider = ({ children }) => {
 
         const isSold = !!currentData.highBidderId;
         let retentionOffer = null;
-        if (isSold) {
+        if (isSold && preRoomData.auctionType !== 'mini') {
           const originalFranchiseId = getPlayerOriginalFranchise(currentData.playerId);
           const buyerFranchiseId = currentData.highBidderTeamId;
           const eligiblePlayer = (preRoomData.players || []).find((p) =>
@@ -545,7 +545,8 @@ export const AuctionProvider = ({ children }) => {
           const hasSquadSpaceForRtm = eligibleSquadCount < squadLimit;
           const auctionPlayer = IPL_PLAYERS.find((player) => player.id === currentData.playerId);
           const isOverseasPlayer = Boolean(auctionPlayer && auctionPlayer.country !== 'IND');
-          const overseasLimit = preRoomData.auctionType === 'sprint5' ? 2
+          const overseasLimit = preRoomData.auctionType === 'mini' ? 8
+            : preRoomData.auctionType === 'sprint5' ? 2
             : preRoomData.auctionType === 'sprint11' ? 4 : MEGA_OVERSEAS_LIMIT;
           const existingOverseasCount = (Array.isArray(eligibleTeamData.squad) ? eligibleTeamData.squad : [])
             .reduce((count, squadItem) => {
