@@ -15,9 +15,9 @@ export const IPL_2026_RETAINED_BY_FRANCHISE = Object.freeze({
   SRH: ["Abhishek Sharma","Aniket Verma","Brydon Carse","Eshan Malinga","Harsh Dubey","Harshal Patel","Heinrich Klaasen","Ishan Kishan","Jaydev Unadkat","Kamindu Mendis","Nitish Kumar Reddy","Pat Cummins","Smaran Ravichandaran","Travis Head","Zeeshan Ansari"]
 });
 
-export const IPL_2026_RETAINED_PURSE_LEFT_CRORE = Object.freeze({
-  CSK:43.4, DC:21.8, GT:12.9, KKR:64.3, LSG:22.95,
-  MI:2.75, PBKS:11.5, RCB:16.4, RR:16.05, SRH:25.5
+export const IPL_2027_REMAINING_PURSE_CRORE = Object.freeze({
+  CSK: 28.05, DC: 39.50, GT: 8.75, KKR: 41.65, LSG: 47.45,
+  MI: 32.60, PBKS: 18.60, RCB: 14.15, RR: 27.05, SRH: 40.15
 });
 
 // Explicitly exclude the retired Dhoni from this game mode, despite his name
