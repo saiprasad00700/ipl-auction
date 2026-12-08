@@ -153,10 +153,11 @@ export const AuctionProvider = ({ children }) => {
     // Mode-specific configurations
     const isSprint5 = auctionType === 'sprint5';
     const isSprint11 = auctionType === 'sprint11';
+    const isMiniAuction = auctionType === 'mini';
     
     const budget = isSprint5 ? 60.0 : isSprint11 ? 90.0 : 120.0;
     const squadLimit = isSprint5 ? 5 : isSprint11 ? 11 : 25;
-    const overseasLimit = isSprint5 ? 2 : isSprint11 ? 4 : MEGA_OVERSEAS_LIMIT;
+    const overseasLimit = isMiniAuction ? 8 : isSprint5 ? 2 : isSprint11 ? 4 : MEGA_OVERSEAS_LIMIT;
 
     // Claim the room atomically first. A duplicate code must never overwrite an existing auction.
     const rtdbRoomRef = ref(roomDatabase, `auctions/${roomId}/room`);
@@ -183,7 +184,7 @@ export const AuctionProvider = ({ children }) => {
       if (isPublic) await set(publicRoomRef, { roomId, hostId: userId, hostName: playerDetails.name || 'Auction host', status: 'waiting', auctionType, createdAt: Date.now() });
       if (playerDetails.team) await set(rtdbTeamRef, {
         auctionId: roomId, userId, teamId: playerDetails.team, teamName: teamDetails?.name || 'Unknown',
-        budgetRemaining: budget, spent: 0, squad: [], retentionCardsRemaining: 2
+        budgetRemaining: budget, spent: 0, squad: [], retentionCardsRemaining: isMiniAuction ? 0 : 2
       });
     } catch (creationError) {
       await Promise.allSettled([remove(rtdbRoomRef), remove(liveRef), remove(hostPresenceRef), remove(rtdbTeamRef), remove(publicRoomRef)]);
@@ -333,6 +334,7 @@ export const AuctionProvider = ({ children }) => {
     let targetPlayers = IPL_PLAYERS.length;
     if (auctionType === 'sprint11') targetPlayers = 150;
     else if (auctionType === 'sprint5') targetPlayers = 75;
+    else if (auctionType === 'mini') targetPlayers = IPL_PLAYERS.length;
 
     // 1. Identify Marquee vs Non-Marquee players
     const marqueeIndices = [];
