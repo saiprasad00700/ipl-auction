@@ -1,0 +1,49 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { IPL_PLAYERS } from '../src/data/players.js';
+import { IPL_2026_RETAINED_BY_FRANCHISE } from '../src/data/miniAuction2026Retentions.js';
+import { getMiniAuctionEligiblePlayerIndices, countOverseasPlayers, canAddMiniAuctionPlayer } from '../src/lib/miniAuctionRules.js';
+
+const normalize = (name) => String(name || '').normalize('NFKD')
+  .replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-z0-9]/gi, '').toLowerCase();
+const eligible = new Set(getMiniAuctionEligiblePlayerIndices(IPL_PLAYERS, IPL_2026_RETAINED_BY_FRANCHISE));
+const eligibleNames = new Set(IPL_PLAYERS.filter((_, index) => eligible.has(index)).map((player) => normalize(player.name)));
+
+test('Mini Auction excludes retained players across all franchises, including known catalogue spelling variants', () => {
+  const aliases = {
+    auqibdar: 'auqibnabi', lungisaningidi: 'lungingidi', gurnoorsinghbrar: 'gurnoorbrar',
+    mohammadsiraj: 'mohammedsiraj', mohdarshadkhan: 'arshadkhan', rsaikishore: 'saikishore',
+    digveshrathi: 'digveshsinghrathi', mitchellmarsh: 'mitchmarsh', mitchellsantner: 'mitchsantner',
+    rajangadbawa: 'rajbawa', harnoorpannu: 'harnoorsingh', vyshakvijaykumar: 'vijaykumarvyshak',
+    yashrajpunja: 'yashpunja', smaranravichandran: 'ravichandransmaran', tnatarajan: 'thangarasunatarajan',
+    syedkhaleelahmed: 'khaleelahmed', mohammedshami: 'mdshami'
+  };
+  const retained = Object.values(IPL_2026_RETAINED_BY_FRANCHISE).flat();
+  assert.equal(retained.length, 184);
+  for (const name of retained) {
+    const key = normalize(name);
+    const canonical = aliases[key] || key;
+    assert.equal(eligibleNames.has(canonical), false, `retained player leaked into pool: ${name}`);
+  }
+});
+
+test('Mini Auction excludes MS Dhoni aliases and explicitly ineligible/retired catalogue entries', () => {
+  const sample = [
+    { id: 'dhoni', name: 'MS Dhoni' },
+    { id: 'dhoni-full', name: 'Mahendra Singh Dhoni' },
+    { id: 'retired', name: 'Retired Player', retired: true },
+    { id: 'flagged', name: 'Flagged Player', miniAuctionEligible: false },
+    { id: 'eligible', name: 'Eligible Player' }
+  ];
+  assert.deepEqual(getMiniAuctionEligiblePlayerIndices(sample, {}), [4]);
+});
+
+test('Mini Auction overseas quota is eight and blocks the ninth overseas player', () => {
+  const roster = Array.from({ length: 8 }, (_, i) => ({ id: `os-${i}` }));
+  const byId = (id) => ({ country: id.startsWith('os-') ? 'AUS' : 'IND' });
+  assert.equal(countOverseasPlayers(roster, byId), 8);
+  assert.deepEqual(canAddMiniAuctionPlayer({ squad: roster, player: { country: 'AUS' }, playerById: byId }), {
+    allowed: false, reason: 'Overseas player limit reached (8).'
+  });
+  assert.equal(canAddMiniAuctionPlayer({ squad: roster, player: { country: 'IND' }, playerById: byId }).allowed, true);
+});
