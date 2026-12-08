@@ -1810,7 +1810,10 @@ const markMessageSeen = useCallback(async (roomId, messageId, userId, seenBy) =>
     // That wait can consume the entire short initial decision window. The RTDB
     // transaction is the authority; use the cached server-adjusted clock and
     // record the phase transition atomically.
-    const liveRef = ref(getRoomDatabase(roomId), `auctions/${roomId}/live`);
+    const database = getRoomDatabase(roomId);
+    const roomSnapshot = await get(ref(database, `auctions/${roomId}/room`));
+    if (roomSnapshot.exists() && roomSnapshot.val()?.auctionType === 'mini') throw new Error('RTM is disabled in Mini Auction.');
+    const liveRef = ref(database, `auctions/${roomId}/live`);
     // Capture when the manager actually clicked. A slow network must not turn an on-time
     // choice into a rejection merely because the transaction reaches Firebase near expiry.
     const decisionStartedAt = getSyncedTime();
@@ -1879,6 +1882,7 @@ const markMessageSeen = useCallback(async (roomId, messageId, userId, seenBy) =>
       get(ref(getRoomDatabase(roomId), `auctions/${roomId}/teams/${roomId}_${user.uid}`))
     ]);
     const roomData = roomSnap.exists() ? roomSnap.val() : {};
+    if (roomData.auctionType === 'mini') throw new Error('RTM is disabled in Mini Auction.');
     const teamData = teamSnap.exists() ? teamSnap.val() : {};
     const counterBid = Number(Number(amount).toFixed(2));
     const result = await runTransactionRtdb(liveRef, (currentData) => {
