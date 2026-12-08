@@ -2511,14 +2511,17 @@ const markMessageSeen = useCallback(async (roomId, messageId, userId, seenBy) =>
     const latestRoster = Array.isArray(latest.players) ? latest.players : Object.values(latest.players || {});
     if (!latestRoster.some(p => p && p.id === botUserId && p.isBot)) return;
 
+    const isMiniAuction = latest.auctionType === 'mini';
+    const miniPurseLeft = IPL_2026_RETAINED_PURSE_LEFT_CRORE[teamId];
     const teamDataToSet = {
       auctionId: roomId,
       userId: botUserId,
       teamId,
       teamName: teamDetails.name,
-      budgetRemaining: latest.settings?.budget || 120.0,
-      spent: 0,
-      squad: []
+      budgetRemaining: isMiniAuction && Number.isFinite(miniPurseLeft) ? miniPurseLeft : (latest.settings?.budget || 120.0),
+      spent: isMiniAuction && Number.isFinite(miniPurseLeft) ? 130.0 - miniPurseLeft : 0,
+      squad: isMiniAuction ? getMiniAuctionRetainedSquad(teamId) : [],
+      retentionCardsRemaining: isMiniAuction ? 0 : 2
     };
     await set(ref(database, `auctions/${roomId}/teams/${roomId}_${botUserId}`), teamDataToSet);
     await set(ref(database, `auctions/${roomId}/room/lastActivityAt`), Date.now());
@@ -2587,9 +2590,12 @@ const markMessageSeen = useCallback(async (roomId, messageId, userId, seenBy) =>
         userId: bot.id,
         teamId: bot.team,
         teamName: teamDetails.name,
-        budgetRemaining: latestRoom.settings?.budget || roomData.settings?.budget || 120.0,
-        spent: 0,
-        squad: []
+        budgetRemaining: latestRoom.auctionType === 'mini' && Number.isFinite(IPL_2026_RETAINED_PURSE_LEFT_CRORE[bot.team])
+          ? IPL_2026_RETAINED_PURSE_LEFT_CRORE[bot.team] : (latestRoom.settings?.budget || roomData.settings?.budget || 120.0),
+        spent: latestRoom.auctionType === 'mini' && Number.isFinite(IPL_2026_RETAINED_PURSE_LEFT_CRORE[bot.team])
+          ? 130.0 - IPL_2026_RETAINED_PURSE_LEFT_CRORE[bot.team] : 0,
+        squad: latestRoom.auctionType === 'mini' ? getMiniAuctionRetainedSquad(bot.team) : [],
+        retentionCardsRemaining: latestRoom.auctionType === 'mini' ? 0 : 2
       };
     });
     if (Object.keys(teamsToSet).length) {
