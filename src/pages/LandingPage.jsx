@@ -66,7 +66,7 @@ const LandingPage = () => {
         Object.values(directory).map(async (room) => {
           if (!room || typeof room.roomId !== "string" || typeof room.hostName !== "string" ||
               !["waiting", "active"].includes(room.status) ||
-              !["mega", "sprint11", "sprint5"].includes(room.auctionType)) return null;
+              !["mega", "sprint11", "sprint5", "mini"].includes(room.auctionType)) return null;
           try {
             const auctionSnapshot = await get(ref(database, `auctions/${room.roomId}/room`));
             if (!auctionSnapshot.exists()) return null;
