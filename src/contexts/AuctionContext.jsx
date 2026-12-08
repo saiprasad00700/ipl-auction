@@ -413,6 +413,11 @@ export const AuctionProvider = ({ children }) => {
 
     // 2. Build the final auction order maintaining the realistic SET order (Marquee -> Set 1 -> etc.)
     const sets = [...new Set(IPL_PLAYERS.map(p => p.set))];
+    // Build each mode's lot order from its own eligible index set. Mini uses
+    // every non-retained eligible player; other modes keep the role-balanced sample.
+    const auctionPoolIndices = auctionType === 'mini'
+      ? miniEligibleIndices
+      : [...selectedPlayersByRole];
     // Mini Auction's target pool is the full eligible catalogue, not a sampled
     // Sprint-sized subset. Preserve normal randomized, set-ordered lots.
     if (auctionType === 'mini') {
@@ -423,7 +428,7 @@ export const AuctionProvider = ({ children }) => {
     sets.forEach(setName => {
       // Only include players from this set who were selected in the role balancing phase
       const setIndices = IPL_PLAYERS
-        .map((p, i) => (p.set === setName && selectedPlayersByRole.has(i)) ? i : -1)
+        .map((p, i) => (p.set === setName && auctionPoolIndices.includes(i)) ? i : -1)
         .filter(i => i !== -1);
         
       randomizedIndices = [...randomizedIndices, ...shuffleArray(setIndices)];
