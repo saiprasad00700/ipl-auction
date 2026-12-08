@@ -71,3 +71,16 @@ test('Mini Auction purse baseline matches official 2027 IPL available-purse figu
     MI: 30.25, PBKS: 18.60, RCB: 14.15, RR: 27.05, SRH: 40.15
   });
 });
+
+
+test('Mini Auction retained baseline covers exactly the ten IPL franchises with matching purse keys', () => {
+  const franchises = ['CSK', 'DC', 'GT', 'KKR', 'LSG', 'MI', 'PBKS', 'RR', 'RCB', 'SRH'];
+  assert.deepEqual(Object.keys(IPL_2026_RETAINED_BY_FRANCHISE).sort(), [...franchises].sort());
+  assert.deepEqual(Object.keys(IPL_2026_RETAINED_PURSE_LEFT_CRORE).sort(), [...franchises].sort());
+  for (const franchise of franchises) {
+    const names = IPL_2026_RETAINED_BY_FRANCHISE[franchise];
+    assert.ok(names.length > 0, `missing retained roster for ${franchise}`);
+    assert.equal(new Set(names.map(normalize)).size, names.length, `duplicate retained name in ${franchise}`);
+    assert.ok(Number.isFinite(IPL_2026_RETAINED_PURSE_LEFT_CRORE[franchise]));
+  }
+});
