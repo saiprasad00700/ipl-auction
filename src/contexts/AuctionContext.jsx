@@ -308,7 +308,7 @@ export const AuctionProvider = ({ children }) => {
             user_id: userId,
             team_id: playerDetails.team,
             team_name: teamDetails?.name || 'Unknown',
-            ...(isMiniAuction ? getMiniAuctionTeamSeed(playerDetails.team) : { budget_remaining: budget, spent: 0, squad: [] })
+            ...(isMiniAuction ? (() => { const seed = getMiniAuctionTeamSeed(playerDetails.team); return { budget_remaining: seed.budgetRemaining, spent: seed.spent, squad: seed.squad }; })() : { budget_remaining: budget, spent: 0, squad: [] })
           });
         }
       }
