@@ -2451,9 +2451,14 @@ const markMessageSeen = useCallback(async (roomId, messageId, userId, seenBy) =>
       let eligibleRankings = [];
       let analysisModel = 'Eligibility Rules';
       if (payload.length >= 2 || (usesSquadBalanceAnalysis && payload.length === 1)) {
+        if (!user) throw new Error('Please sign in before running AI winner analysis.');
+        const idToken = await user.getIdToken();
         const response = await fetch('/api/analyze-winner', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${idToken}`
+          },
           body: JSON.stringify({ roomId, auctionType: roomData.auctionType || 'mega', franchises: payload })
         });
         const result = await response.json();
