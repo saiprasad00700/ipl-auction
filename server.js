@@ -1165,6 +1165,15 @@ readRows('analytics_presence_snapshots', 'sampled_at,online_players,active_playe
   }
   if (pathname === '/api/analyze-winner') {
     if (req.method !== 'POST') return sendJson(res, 405, { error: 'Method not allowed' });
+    // Require a verified Firebase identity before spending Gemini/Supabase resources.
+    const authorization = String(req.headers.authorization || '');
+    if (!authorization.startsWith('Bearer ')) return sendJson(res, 401, { error: 'Sign in required to run AI analysis' });
+    try {
+      const { auth } = await getFirebaseAdminServices();
+      await auth.verifyIdToken(authorization.slice(7));
+    } catch {
+      return sendJson(res, 401, { error: 'Your sign-in session is invalid or expired. Please sign in again.' });
+    }
     const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'unknown').split(',')[0].trim();
     if (!allowAnalysis(ip)) return sendJson(res, 429, { error: 'Too many AI analysis requests. Please wait a minute and try again.' });
     try {
