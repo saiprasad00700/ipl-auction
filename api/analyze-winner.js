@@ -35,7 +35,7 @@ export default async function handler(req, res) {
   const roomId = getText(body.roomId);
   const franchises = Array.isArray(body.franchises) ? body.franchises : [];
   const auctionType = getText(body.auctionType) || "mega";
-  const usesSquadBalanceAnalysis = ["sprint5", "sprint11"].includes(auctionType);
+  const usesSquadBalanceAnalysis = ["sprint5", "sprint11", "mini"].includes(auctionType);
   const minimumFranchises = usesSquadBalanceAnalysis ? 1 : 2;
   if (!roomId || franchises.length < minimumFranchises || franchises.length > 20) {
     const error = { error: `Provide a roomId and between ${minimumFranchises} and 20 franchises.` };
@@ -212,13 +212,13 @@ export default async function handler(req, res) {
   }
 
   const prompt = usesSquadBalanceAnalysis
-    ? `You are an expert IPL/T20 analyst and franchise squad strategist. This is a ${auctionType === "sprint5" ? "Sprint (5-player)" : "Classic (11-player)"} auction. Rank every franchise from 1 (strongest) to N (weakest), with one unique integer rank per franchise and no ties.
+    ? `You are an expert IPL/T20 analyst and franchise squad strategist. This is a ${auctionType === "mini" ? "Mini Auction (2026 retained-core + auction additions)" : auctionType === "sprint5" ? "Sprint (5-player)" : "Classic (11-player)"} auction. Rank every franchise from 1 (strongest) to N (weakest), with one unique integer rank per franchise and no ties.
 
 MODE RULES:
 - Evaluate each franchise's COMPLETE purchased squad. Do not expect a submitted Playing XI or Impact Player; neither is used in Classic or Sprint.
 - There is NO minimum squad-size requirement. Never disqualify, exclude, or penalize a franchise simply because it bought fewer players.
 - Assess each squad as it stands. Compare wicketkeeping, batting roles, finishing, batting depth, all-rounders, pace, spin, death bowling, role flexibility, overseas/Indian balance, and depth relative to this format.
-- Sprint has a compact 5-player squad cap: prioritize versatility and coverage across the small squad. Classic has an 11-player squad cap: assess balance across the full 11-player squad.
+- Sprint has a compact 5-player squad cap: prioritize versatility and coverage across the small squad. Classic has an 11-player squad cap: assess balance across the full 11-player squad. Mini Auction uses the 25-player franchise format and a historical IPL-2026 retention baseline; consider the supplied retained core plus auction purchases, and do not treat historical retention as proof of current availability.\n- For Mini Auction only, use your learned cricket knowledge to contextualize players whose recent IPL/T20I data is sparse (including veterans and players returning from breaks). Weigh the most recent credible form in domestic T20, franchise leagues, other formats, fitness/availability, role and age-related decline or resilience. Do not automatically reject a player for age or inactivity, but clearly distinguish evidence from uncertainty; never invent a recent score, injury, registration or eligibility status.
 - Use the attached recentIplStats data for each player as the primary IPL evidence. It contains player-match records grouped by IPL season (2024, 2025, 2026), with per-season batting and bowling totals and rates calculated from the stored innings. Treat matches as player-match appearances; use the supplied runs, balls, boundaries, wickets, runs conceded, average, strike rate, and economy exactly as supplied. If a player has no_mapped_recent_ipl_records, treat recent IPL database coverage as unavailable for that player. Recent international T20/ODI evidence is a fallback only when recent IPL evidence is too limited. Never invent statistics or claim live research. Unknown data must remain uncertain.
 - Ignore artificial catalogue ratings. Judge players by roles and reliable performance evidence.
 - For EVERY franchise, explain why it earned its exact rank compared with the other teams. Include specific strengths, weaknesses/gaps, and the decisive reason it ranks above/below the nearest team.
