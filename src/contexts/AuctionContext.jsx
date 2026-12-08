@@ -5,6 +5,7 @@ import { supabase } from '../lib/supabase';
 import { trackAnalyticsEvent } from '../lib/insights';
 import { reportGuardianError } from '../lib/guardian';
 import { IPL_PLAYERS } from '../data/players';
+import { IPL_2026_RETAINED_BY_FRANCHISE, IPL_2026_RETAINED_PURSE_LEFT_CRORE, normalizePlayerName } from '../data/miniAuction2026Retentions';
 import { evaluateBotBid } from '../lib/botEngine';
 import { 
   ref, 
@@ -49,6 +50,24 @@ import { shouldReportConnectionTrouble } from '../lib/connectionAlerts';
 import { DEFAULT_BID_TIMER_SECONDS, MEGA_OVERSEAS_LIMIT, getNextBidAmount } from '../lib/auctionRules';
 import { autoSelectBestXI, PLAYING_XI_DEADLINE_MS, validatePlayingXIOptions, RETENTION_DECISION_MS, RETENTION_CARDS_PER_FRANCHISE, canUseRetentionCard } from '../lib/auctionWinnerRules';
 
+
+const getMiniAuctionRetainedSquad = (teamId) => {
+  const names = IPL_2026_RETAINED_BY_FRANCHISE[teamId] || [];
+  const matched = names.map((name) => {
+    const normalized = normalizePlayerName(name);
+    let player = IPL_PLAYERS.find((p) => normalizePlayerName(p.name) === normalized);
+    // Known source spelling variants; deliberately avoid fuzzy matching to prevent
+    // assigning the wrong cricketer to a franchise.
+    const aliases = {
+      "syedkhaleelahmed": "khaleelahmed",
+      "mohdsiraj": "mohammadsiraj",
+      "mohammedshami": "mdshami"
+    };
+    if (!player && aliases[normalized]) player = IPL_PLAYERS.find((p) => normalizePlayerName(p.name) === aliases[normalized]);
+    return player ? { id: player.id, bid: 0, retained: true } : null;
+  }).filter(Boolean);
+  return matched;
+};
 
 const TEAMS = [
   { id: 'MI', name: 'Mumbai Indians', color: 'bg-blue-600' },
@@ -182,10 +201,16 @@ export const AuctionProvider = ({ children }) => {
       await set(liveRef, { status: 'waiting' });
       await set(hostPresenceRef, { online: true, lastSeen: serverTimestampRtdb() });
       if (isPublic) await set(publicRoomRef, { roomId, hostId: userId, hostName: playerDetails.name || 'Auction host', status: 'waiting', auctionType, createdAt: Date.now() });
-      if (playerDetails.team) await set(rtdbTeamRef, {
-        auctionId: roomId, userId, teamId: playerDetails.team, teamName: teamDetails?.name || 'Unknown',
-        budgetRemaining: budget, spent: 0, squad: [], retentionCardsRemaining: isMiniAuction ? 0 : 2
-      });
+      if (playerDetails.team) {
+        const miniPurseLeft = IPL_2026_RETAINED_PURSE_LEFT_CRORE[playerDetails.team];
+        const miniSquad = isMiniAuction ? getMiniAuctionRetainedSquad(playerDetails.team) : [];
+        await set(rtdbTeamRef, {
+          auctionId: roomId, userId, teamId: playerDetails.team, teamName: teamDetails?.name || 'Unknown',
+          budgetRemaining: isMiniAuction && Number.isFinite(miniPurseLeft) ? miniPurseLeft : budget,
+          spent: isMiniAuction && Number.isFinite(miniPurseLeft) ? budget - miniPurseLeft : 0,
+          squad: miniSquad, retentionCardsRemaining: isMiniAuction ? 0 : 2
+        });
+      }
     } catch (creationError) {
       await Promise.allSettled([remove(rtdbRoomRef), remove(liveRef), remove(hostPresenceRef), remove(rtdbTeamRef), remove(publicRoomRef)]);
       throw new Error(`Room creation failed and the partial room was cleaned up: ${creationError?.message || creationError}`);
