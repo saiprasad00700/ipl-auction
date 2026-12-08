@@ -47,3 +47,19 @@ test('Mini Auction overseas quota is eight and blocks the ninth overseas player'
   });
   assert.equal(canAddMiniAuctionPlayer({ squad: roster, player: { country: 'IND' }, playerById: byId }).allowed, true);
 });
+
+
+test('Mini Auction enforces 25-player squad cap including retained players', () => {
+  const roster = Array.from({ length: 25 }, (_, i) => ({ id: `p-${i}` }));
+  const byId = () => ({ country: 'IND' });
+  assert.deepEqual(canAddMiniAuctionPlayer({ squad: roster, player: { id: 'new', country: 'IND' }, playerById: byId }), {
+    allowed: false, reason: 'Squad limit reached (25).'
+  });
+});
+
+test('Mini Auction rejects duplicate player IDs within a franchise', () => {
+  const roster = [{ id: 'already', retained: true }];
+  assert.deepEqual(canAddMiniAuctionPlayer({ squad: roster, player: { id: 'already', country: 'IND' }, playerById: () => ({ country: 'IND' }) }), {
+    allowed: false, reason: 'Player is already in this squad.'
+  });
+});
