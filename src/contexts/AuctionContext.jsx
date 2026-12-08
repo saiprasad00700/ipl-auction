@@ -1152,6 +1152,29 @@ export const AuctionProvider = ({ children }) => {
     });
   }, [getSyncedTime]);
 
+  // Distributed settlement recovery: every active room client periodically
+  // checks the shared live lot. RTDB transactions in recoverPlayerTransition
+  // arbitrate advancement, so recovery is not dependent on the original host tab.
+  useEffect(() => {
+    const roomId = currentAuction?.id;
+    if (!roomId || currentAuction?.status !== 'active') return;
+    let running = false;
+    const recover = async () => {
+      if (running) return;
+      running = true;
+      try {
+        await recoverPlayerTransition(roomId);
+      } catch (error) {
+        console.error('[Auction] Scheduled settlement recovery failed:', error);
+      } finally {
+        running = false;
+      }
+    };
+    void recover();
+    const recoveryTimer = setInterval(() => { void recover(); }, 1500);
+    return () => clearInterval(recoveryTimer);
+  }, [currentAuction?.id, currentAuction?.status, recoverPlayerTransition]);
+
   const joinRoomDb = useCallback(async (roomId, userId, playerDetails) => {
     // Room codes are allocated with their first digit identifying the Firebase server.
     // Route directly to the assigned server; only probe the other server as a fallback.
