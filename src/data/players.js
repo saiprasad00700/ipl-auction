@@ -4626,4 +4626,37 @@ export const IPL_PLAYERS = [
       "hs": "0"
     }
   },
+  {
+    "id": "p_923",
+    "name": "Sarthak Ranjan",
+    "role": "All-Rounder",
+    "type": "Indian",
+    "country": "IND",
+    "basePrice": 0.3,
+    "set": "Uncapped All-Rounders",
+    "image": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20rx%3D%2220%22%20fill%3D%22%230c0d10%22%2F%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2250%22%20r%3D%2242%22%20fill%3D%22%23151821%22%2F%3E%3Ctext%20x%3D%2250%22%20y%3D%2258%22%20font-size%3D%2234%22%20fill%3D%22%23ffffff%22%20text-anchor%3D%22middle%22%3ESR%3C%2Ftext%3E%3C%2Fsvg%3E",
+    "stats": { "matches": 0, "runs": 0, "wickets": 0, "avg": 0, "sr": 0, "econ": 0 }
+  },
+  {
+    "id": "p_924",
+    "name": "Krains Fuletra",
+    "role": "Bowler",
+    "type": "Indian",
+    "country": "IND",
+    "basePrice": 0.3,
+    "set": "Uncapped Spinners",
+    "image": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20rx%3D%2220%22%20fill%3D%22%230c0d10%22%2F%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2250%22%20r%3D%2242%22%20fill%3D%22%23151821%22%2F%3E%3Ctext%20x%3D%2250%22%20y%3D%2258%22%20font-size%3D%2234%22%20fill%3D%22%23ffffff%22%20text-anchor%3D%22middle%22%3EKF%3C%2Ftext%3E%3C%2Fsvg%3E",
+    "stats": { "matches": 0, "runs": 0, "wickets": 0, "avg": 0, "sr": 0, "econ": 0 }
+  },
+  {
+    "id": "p_925",
+    "name": "Akshat Raghuwanshi",
+    "role": "Batsman",
+    "type": "Indian",
+    "country": "IND",
+    "basePrice": 0.3,
+    "set": "Uncapped Batters",
+    "image": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20rx%3D%2220%22%20fill%3D%22%230c0d10%22%2F%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2250%22%20r%3D%2242%22%20fill%3D%22%23151821%22%2F%3E%3Ctext%20x%3D%2250%22%20y%3D%2258%22%20font-size%3D%2234%22%20fill%3D%22%23ffffff%22%20text-anchor%3D%22middle%22%3EAR%3C%2Ftext%3E%3C%2Fsvg%3E",
+    "stats": { "matches": 0, "runs": 0, "wickets": 0, "avg": 0, "sr": 0, "econ": 0 }
+  },
 ];
