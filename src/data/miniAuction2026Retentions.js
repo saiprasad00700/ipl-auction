@@ -12,7 +12,7 @@ export const IPL_2027_RETAINED_BY_FRANCHISE = Object.freeze({
  RCB:["Abhinandan Singh","Bhuvneshwar Kumar","Devdutt Padikkal","Jacob Duffy","Jordan Cox","Josh Hazlewood","Jitesh Sharma","Kanishk Chouhan","Krunal Pandya","Nuwan Thushara","Phil Salt","Rajat Patidar","Rasikh Dar","Romario Shepherd","Suyash Sharma","Tim David","Venkatesh Iyer","Vicky Ostwal","Virat Kohli","Yash Dayal"],
  SRH:["Abhishek Sharma","Aniket Verma","Brydon Carse","Eshan Malinga","Harsh Dubey","Heinrich Klaasen","Ishan Kishan","Khaleel Ahmed","Krains Fuletra","Nathan Ellis","Nitish Kumar Reddy","Pat Cummins","Praful Hinge","Sakib Hussain","Salil Arora","Shivang Kumar","Smaran Ravichandran","T. Natarajan"]
 });
-export const IPL_2027_REMAINING_PURSE_CRORE = Object.freeze({CSK:28.05,DC:39.50,GT:8.75,KKR:41.65,LSG:47.45,MI:32.60,PBKS:18.60,RCB:14.15,RR:27.05,SRH:40.15});
+export const IPL_2027_REMAINING_PURSE_CRORE = Object.freeze({CSK:28.05,DC:39.50,GT:8.75,KKR:41.65,LSG:47.45,MI:30.25,PBKS:18.60,RCB:14.15,RR:27.05,SRH:40.15});
 // Compatibility aliases for existing AuctionContext imports.
 export const IPL_2026_RETAINED_BY_FRANCHISE = IPL_2027_RETAINED_BY_FRANCHISE;
 export const IPL_2026_RETAINED_PURSE_LEFT_CRORE = IPL_2027_REMAINING_PURSE_CRORE;
