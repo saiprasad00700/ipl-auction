@@ -39,3 +39,51 @@ export function canAddMiniAuctionPlayer({ squad, player, playerById, limit = MIN
   }
   return { allowed: true, reason: null };
 }
+
+/**
+ * Return catalogue indexes eligible for the Mini Auction player pool.
+ * Retained-name aliases are explicit (never fuzzy) to avoid excluding or
+ * retaining the wrong player when the source roster and catalogue spellings differ.
+ */
+export function getMiniAuctionEligiblePlayerIndices(players, retainedByFranchise = {}) {
+  const normalize = (name) => String(name || '').normalize('NFKD')
+    .replace(/[\\u0300-\\u036f]/g, '')
+    .replace(/[^a-z0-9]/gi, '')
+    .toLowerCase();
+  const retainedNames = new Set(
+    Object.values(retainedByFranchise).flat().map(normalize)
+  );
+  const aliases = {
+    auqibdar: 'auqibnabi',
+    lungisaningidi: 'lungingidi',
+    gurnoorsinghbrar: 'gurnoorbrar',
+    mohammadsiraj: 'mohammedsiraj',
+    mohdarshadkhan: 'arshadkhan',
+    rsaikishore: 'saikishore',
+    digveshrathi: 'digveshsinghrathi',
+    mitchellmarsh: 'mitchmarsh',
+    mitchellsantner: 'mitchsantner',
+    rajangadbawa: 'rajbawa',
+    harnoorpannu: 'harnoorsingh',
+    vyshakvijaykumar: 'vijaykumarvyshak',
+    yashrajpunja: 'yashpunja',
+    smaranravichandran: 'ravichandransmaran',
+    tnatarajan: 'thangarasunatarajan',
+    syedkhaleelahmed: 'khaleelahmed',
+    mohammedshami: 'mdshami'
+  };
+  Object.entries(aliases).forEach(([retainedName, catalogueName]) => {
+    if (retainedNames.has(retainedName)) retainedNames.add(catalogueName);
+  });
+  const excluded = new Set(['msdhoni', 'mahendrasinghdhoni']);
+  return (Array.isArray(players) ? players : [])
+    .map((player, index) => ({ player, index }))
+    .filter(({ player }) => {
+      const name = normalize(player?.name);
+      return !retainedNames.has(name)
+        && !excluded.has(name)
+        && player?.retired !== true
+        && player?.miniAuctionEligible !== false;
+    })
+    .map(({ index }) => index);
+}
