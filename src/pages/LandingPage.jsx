@@ -980,7 +980,7 @@ const LandingPage = () => {
                     >
                       {auctionType === "mini" && <div className="absolute top-2 right-2 text-white"><Check size={10} strokeWidth={3} /></div>}
                       <div className="flex items-center gap-1 sm:gap-2 mb-1"><Trophy size={12} className="text-amber-300" /><span className="text-[8px] sm:text-[10px] font-black uppercase tracking-tight">Mini</span></div>
-                      <div className="space-y-0.5 text-[7px] sm:text-[8px] font-bold text-gray-400 uppercase tracking-wide"><div>2026 retention baseline</div><div>₹120 Cr purse</div></div>
+                      <div className="space-y-0.5 text-[7px] sm:text-[8px] font-bold text-gray-400 uppercase tracking-wide"><div>2027 retention baseline</div><div>₹130 Cr salary cap</div></div>
                     </button>
                   </div>
                 </div>
