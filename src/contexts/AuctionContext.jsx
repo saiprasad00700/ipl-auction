@@ -860,6 +860,11 @@ export const AuctionProvider = ({ children }) => {
           const squadLimit = Number(roomData.squadLimit || 25);
           const overseasLimit = roomData.auctionType === 'mini' ? 8 : Number(roomData.overseasLimit || MEGA_OVERSEAS_LIMIT);
           const playerInfo = IPL_PLAYERS.find((p) => p.id === auctionState.playerId);
+          if (roomData.auctionType === 'mini') {
+            const playerIndex = IPL_PLAYERS.findIndex((p) => p.id === auctionState.playerId);
+            const eligibleMiniIndices = getMiniAuctionEligiblePlayerIndices(IPL_PLAYERS, IPL_2026_RETAINED_BY_FRANCHISE);
+            if (playerIndex < 0 || !eligibleMiniIndices.includes(playerIndex) || !playerInfo) return;
+          }
           const overseasCount = squad.reduce((count, entry) => {
             const info = IPL_PLAYERS.find((p) => p.id === (typeof entry === 'string' ? entry : entry?.id));
             return count + (info && info.country !== 'IND' ? 1 : 0);
@@ -1060,6 +1065,11 @@ export const AuctionProvider = ({ children }) => {
         const squadLimit = Number(roomData.squadLimit || 25);
         const overseasLimit = roomData.auctionType === 'mini' ? 8 : Number(roomData.overseasLimit || MEGA_OVERSEAS_LIMIT);
         const playerInfo = IPL_PLAYERS.find((p) => p.id === live.playerId);
+        if (roomData.auctionType === 'mini') {
+          const playerIndex = IPL_PLAYERS.findIndex((p) => p.id === live.playerId);
+          const eligibleMiniIndices = getMiniAuctionEligiblePlayerIndices(IPL_PLAYERS, IPL_2026_RETAINED_BY_FRANCHISE);
+          if (playerIndex < 0 || !eligibleMiniIndices.includes(playerIndex) || !playerInfo) return;
+        }
         const overseasCount = squad.reduce((count, entry) => {
           const info = IPL_PLAYERS.find((p) => p.id === (typeof entry === 'string' ? entry : entry?.id));
           return count + (info && info.country !== 'IND' ? 1 : 0);
