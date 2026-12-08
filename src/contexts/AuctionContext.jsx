@@ -243,13 +243,12 @@ export const AuctionProvider = ({ children }) => {
       await set(hostPresenceRef, { online: true, lastSeen: serverTimestampRtdb() });
       if (isPublic) await set(publicRoomRef, { roomId, hostId: userId, hostName: playerDetails.name || 'Auction host', status: 'waiting', auctionType, createdAt: Date.now() });
       if (playerDetails.team) {
-        const miniPurseLeft = IPL_2026_RETAINED_PURSE_LEFT_CRORE[playerDetails.team];
-        const miniSquad = miniRetainedSquad;
+        const miniSeed = isMiniAuction ? getMiniAuctionTeamSeed(playerDetails.team) : null;
         await set(rtdbTeamRef, {
           auctionId: roomId, userId, teamId: playerDetails.team, teamName: teamDetails?.name || 'Unknown',
-          budgetRemaining: isMiniAuction && Number.isFinite(miniPurseLeft) ? miniPurseLeft : budget,
-          spent: isMiniAuction && Number.isFinite(miniPurseLeft) ? budget - miniPurseLeft : 0,
-          squad: miniSquad, retentionCardsRemaining: isMiniAuction ? 0 : 2
+          budgetRemaining: miniSeed ? miniSeed.budgetRemaining : budget,
+          spent: miniSeed ? miniSeed.spent : 0,
+          squad: miniSeed ? miniSeed.squad : [], retentionCardsRemaining: miniSeed ? 0 : 2
         });
       }
     } catch (creationError) {
@@ -309,9 +308,7 @@ export const AuctionProvider = ({ children }) => {
             user_id: userId,
             team_id: playerDetails.team,
             team_name: teamDetails?.name || 'Unknown',
-            budget_remaining: isMiniAuction ? getMiniAuctionTeamSeed(playerDetails.team).budgetRemaining : budget,
-            spent: isMiniAuction ? getMiniAuctionTeamSeed(playerDetails.team).spent : 0,
-            squad: isMiniAuction ? getMiniAuctionTeamSeed(playerDetails.team).squad : []
+            ...(isMiniAuction ? getMiniAuctionTeamSeed(playerDetails.team) : { budget_remaining: budget, spent: 0, squad: [] })
           });
         }
       }
