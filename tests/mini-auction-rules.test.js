@@ -5,7 +5,7 @@ import { IPL_2026_RETAINED_BY_FRANCHISE } from '../src/data/miniAuction2026Reten
 import { getMiniAuctionEligiblePlayerIndices, countOverseasPlayers, canAddMiniAuctionPlayer } from '../src/lib/miniAuctionRules.js';
 
 const normalize = (name) => String(name || '').normalize('NFKD')
-  .replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-z0-9]/gi, '').toLowerCase();
+  .replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/gi, '').toLowerCase();
 const eligible = new Set(getMiniAuctionEligiblePlayerIndices(IPL_PLAYERS, IPL_2026_RETAINED_BY_FRANCHISE));
 const eligibleNames = new Set(IPL_PLAYERS.filter((_, index) => eligible.has(index)).map((player) => normalize(player.name)));
 
