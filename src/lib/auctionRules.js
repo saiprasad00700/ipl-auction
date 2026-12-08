@@ -7,6 +7,12 @@ export const SET_1_BID_INCREMENT_CRORE = 0.25;
 export const SET_2_BID_INCREMENT_CRORE = 0.15;
 export const LOW_BASE_PRICE_BID_INCREMENT_CRORE = 0.15;
 
+// Legacy room data may store squad entries as bare player IDs; current records use objects.
+export function squadContainsPlayer(squad, playerId) {
+  if (!Array.isArray(squad) || playerId == null) return false;
+  return squad.some((entry) => (typeof entry === 'string' ? entry : entry?.id) === playerId);
+}
+
 export function getNextBidAmount(currentBid, basePrice = 0, playerSet = '') {
   const bid = Number(currentBid) || 0;
   if (bid <= 0) return Number(Number(basePrice || 0).toFixed(2));
