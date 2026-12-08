@@ -47,7 +47,7 @@ export function canAddMiniAuctionPlayer({ squad, player, playerById, limit = MIN
  */
 export function getMiniAuctionEligiblePlayerIndices(players, retainedByFranchise = {}) {
   const normalize = (name) => String(name || '').normalize('NFKD')
-    .replace(/[\\u0300-\\u036f]/g, '')
+    .replace(/[\u0300-\u036f]/g, '')
     .replace(/[^a-z0-9]/gi, '')
     .toLowerCase();
   const retainedNames = new Set(
