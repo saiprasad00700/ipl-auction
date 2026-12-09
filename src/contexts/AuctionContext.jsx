@@ -4,7 +4,9 @@ import { db, getServerTime, isServerTimeSynced, rtdb, server2Rtdb, ensureServer2
 import { supabase } from '../lib/supabase';
 import { trackAnalyticsEvent } from '../lib/insights';
 import { reportGuardianError } from '../lib/guardian';
-import { IPL_PLAYERS } from '../data/players';
+import { IPL_PLAYERS } from '../data/miniAuction2027Catalogue';
+import { IPL_2026_RETAINED_BY_FRANCHISE, IPL_2026_RETAINED_PURSE_LEFT_CRORE, normalizePlayerName } from '../data/miniAuction2026Retentions';
+import { getMiniAuctionEligiblePlayerIndices } from '../lib/miniAuctionRules';
 import { evaluateBotBid } from '../lib/botEngine';
 import { 
   ref, 
@@ -46,9 +48,53 @@ import { useAuth } from './AuthContext';
 import { useQuota } from './QuotaContext';
 import { useConnectionAlert } from './ConnectionAlertContext';
 import { shouldReportConnectionTrouble } from '../lib/connectionAlerts';
-import { DEFAULT_BID_TIMER_SECONDS, MEGA_OVERSEAS_LIMIT, getNextBidAmount } from '../lib/auctionRules';
+import { DEFAULT_BID_TIMER_SECONDS, MEGA_OVERSEAS_LIMIT, getNextBidAmount, squadContainsPlayer } from '../lib/auctionRules';
 import { autoSelectBestXI, PLAYING_XI_DEADLINE_MS, validatePlayingXIOptions, RETENTION_DECISION_MS, RETENTION_CARDS_PER_FRANCHISE, canUseRetentionCard } from '../lib/auctionWinnerRules';
 
+
+const getMiniAuctionRetainedSquad = (teamId) => {
+  const names = IPL_2026_RETAINED_BY_FRANCHISE[teamId] || [];
+  const matched = names.map((name) => {
+    const normalized = normalizePlayerName(name);
+    let player = IPL_PLAYERS.find((p) => normalizePlayerName(p.name) === normalized);
+    // Known source spelling variants; deliberately avoid fuzzy matching to prevent
+    // assigning the wrong cricketer to a franchise.
+    const aliases = {
+      "syedkhaleelahmed": "khaleelahmed",
+      "mohammadsiraj": "mohammedsiraj",
+      "rajangadbawa": "rajbawa",
+      "harnoorpannu": "harnoorsingh",
+      "mohammedshami": "mdshami",
+      "auqibdar": "auqibnabi",
+      "lungisaningidi": "lungingidi",
+      "gurnoorsinghbrar": "gurnoorbrar",
+      "mohdarshadkhan": "arshadkhan",
+      "rsaikishore": "saikishore",
+      "digveshrathi": "digveshsinghrathi",
+      "mitchellmarsh": "mitchmarsh",
+      "mitchellsantner": "mitchsantner",
+      "vyshakvijaykumar": "vijaykumarvyshak",
+      "yashrajpunja": "yashpunja",
+      "tnatarajan": "thangarasunatarajan",
+      "smaranravichandran": "ravichandransmaran"
+    };
+    if (!player && aliases[normalized]) player = IPL_PLAYERS.find((p) => normalizePlayerName(p.name) === aliases[normalized]);
+    return player ? { id: player.id, bid: 0, retained: true } : null;
+  }).filter(Boolean);
+  return matched;
+};
+
+// Canonical retained-roster + purse seed used by every Mini Auction team creation
+// and franchise-switch path. Fail closed when even one retained player cannot map.
+const getMiniAuctionTeamSeed = (teamId) => {
+  const retainedNames = IPL_2026_RETAINED_BY_FRANCHISE[teamId] || [];
+  const squad = getMiniAuctionRetainedSquad(teamId);
+  const purseLeft = IPL_2026_RETAINED_PURSE_LEFT_CRORE[teamId];
+  if (!teamId || !retainedNames.length || squad.length !== retainedNames.length || !Number.isFinite(purseLeft) || purseLeft < 0 || purseLeft > 130) {
+    throw new Error(`Mini Auction retained roster/purse mapping is incomplete for ${teamId || 'unknown franchise'} (${squad.length}/${retainedNames.length} mapped).`);
+  }
+  return { budgetRemaining: purseLeft, spent: 130 - purseLeft, squad, retentionCardsRemaining: 0 };
+};
 
 const TEAMS = [
   { id: 'MI', name: 'Mumbai Indians', color: 'bg-blue-600' },
@@ -153,10 +199,25 @@ export const AuctionProvider = ({ children }) => {
     // Mode-specific configurations
     const isSprint5 = auctionType === 'sprint5';
     const isSprint11 = auctionType === 'sprint11';
+    const isMiniAuction = auctionType === 'mini';
     
-    const budget = isSprint5 ? 60.0 : isSprint11 ? 90.0 : 120.0;
+    const budget = isSprint5 ? 60.0 : isSprint11 ? 90.0 : isMiniAuction ? 130.0 : 120.0;
     const squadLimit = isSprint5 ? 5 : isSprint11 ? 11 : 25;
-    const overseasLimit = isSprint5 ? 2 : isSprint11 ? 4 : MEGA_OVERSEAS_LIMIT;
+    const overseasLimit = isMiniAuction ? 8 : isSprint5 ? 2 : isSprint11 ? 4 : MEGA_OVERSEAS_LIMIT;
+    // Fail closed rather than silently creating a franchise with missing retained players.
+    // The source list is official IPL 2027 retention data; every listed name must map
+    // to one canonical catalogue player before the room is created.
+    const miniRetainedSquad = isMiniAuction ? getMiniAuctionRetainedSquad(playerDetails.team) : [];
+    if (isMiniAuction) {
+      const expectedRetainedCount = (IPL_2026_RETAINED_BY_FRANCHISE[playerDetails.team] || []).length;
+      if (!playerDetails.team || expectedRetainedCount === 0 || miniRetainedSquad.length !== expectedRetainedCount) {
+        throw new Error(`Mini Auction retention data is incomplete for ${playerDetails.team || 'this franchise'} (${miniRetainedSquad.length}/${expectedRetainedCount} matched). Room creation stopped to protect roster and purse integrity.`);
+      }
+      const purseLeft = IPL_2026_RETAINED_PURSE_LEFT_CRORE[playerDetails.team];
+      if (!Number.isFinite(purseLeft) || purseLeft < 0 || purseLeft > budget) {
+        throw new Error(`Invalid official Mini Auction purse baseline for ${playerDetails.team}.`);
+      }
+    }
 
     // Claim the room atomically first. A duplicate code must never overwrite an existing auction.
     const rtdbRoomRef = ref(roomDatabase, `auctions/${roomId}/room`);
@@ -181,10 +242,15 @@ export const AuctionProvider = ({ children }) => {
       await set(liveRef, { status: 'waiting' });
       await set(hostPresenceRef, { online: true, lastSeen: serverTimestampRtdb() });
       if (isPublic) await set(publicRoomRef, { roomId, hostId: userId, hostName: playerDetails.name || 'Auction host', status: 'waiting', auctionType, createdAt: Date.now() });
-      if (playerDetails.team) await set(rtdbTeamRef, {
-        auctionId: roomId, userId, teamId: playerDetails.team, teamName: teamDetails?.name || 'Unknown',
-        budgetRemaining: budget, spent: 0, squad: [], retentionCardsRemaining: 2
-      });
+      if (playerDetails.team) {
+        const miniSeed = isMiniAuction ? getMiniAuctionTeamSeed(playerDetails.team) : null;
+        await set(rtdbTeamRef, {
+          auctionId: roomId, userId, teamId: playerDetails.team, teamName: teamDetails?.name || 'Unknown',
+          budgetRemaining: miniSeed ? miniSeed.budgetRemaining : budget,
+          spent: miniSeed ? miniSeed.spent : 0,
+          squad: miniSeed ? miniSeed.squad : [], retentionCardsRemaining: miniSeed ? 0 : 2
+        });
+      }
     } catch (creationError) {
       await Promise.allSettled([remove(rtdbRoomRef), remove(liveRef), remove(hostPresenceRef), remove(rtdbTeamRef), remove(publicRoomRef)]);
       throw new Error(`Room creation failed and the partial room was cleaned up: ${creationError?.message || creationError}`);
@@ -202,7 +268,7 @@ export const AuctionProvider = ({ children }) => {
         teamId: playerDetails.team || '',
         teamName: teamDetails?.name || 'Unknown',
         mode: auctionType, status: 'waiting', createdAt: Date.now(),
-        spent: 0, budgetRemaining: budget, squad: []
+        spent: isMiniAuction && Number.isFinite(IPL_2026_RETAINED_PURSE_LEFT_CRORE[playerDetails.team]) ? budget - IPL_2026_RETAINED_PURSE_LEFT_CRORE[playerDetails.team] : 0, budgetRemaining: isMiniAuction && Number.isFinite(IPL_2026_RETAINED_PURSE_LEFT_CRORE[playerDetails.team]) ? IPL_2026_RETAINED_PURSE_LEFT_CRORE[playerDetails.team] : budget, squad: miniRetainedSquad
       });
     } catch (historyError) {
       console.warn('Could not save room history entry:', historyError?.message || historyError);
@@ -242,9 +308,7 @@ export const AuctionProvider = ({ children }) => {
             user_id: userId,
             team_id: playerDetails.team,
             team_name: teamDetails?.name || 'Unknown',
-            budget_remaining: budget,
-            spent: 0,
-            squad: []
+            ...(isMiniAuction ? (() => { const seed = getMiniAuctionTeamSeed(playerDetails.team); return { budget_remaining: seed.budgetRemaining, spent: seed.spent, squad: seed.squad }; })() : { budget_remaining: budget, spent: 0, squad: [] })
           });
         }
       }
@@ -331,7 +395,9 @@ export const AuctionProvider = ({ children }) => {
 
     // Calculate target players
     let targetPlayers = IPL_PLAYERS.length;
-    if (auctionType === 'sprint11') targetPlayers = 150;
+    const miniEligibleIndices = getMiniAuctionEligiblePlayerIndices(IPL_PLAYERS, IPL_2026_RETAINED_BY_FRANCHISE);
+    if (auctionType === 'mini') targetPlayers = miniEligibleIndices.length;
+    else if (auctionType === 'sprint11') targetPlayers = 150;
     else if (auctionType === 'sprint5') targetPlayers = 75;
 
     // 1. Identify Marquee vs Non-Marquee players
@@ -339,6 +405,7 @@ export const AuctionProvider = ({ children }) => {
     const nonMarqueeIndicesByRole = {};
     
     IPL_PLAYERS.forEach((p, i) => {
+      if (auctionType === 'mini' && !miniEligibleIndices.includes(i)) return;
       if (p.set.includes('Marquee')) {
         marqueeIndices.push(i);
       } else {
@@ -352,7 +419,7 @@ export const AuctionProvider = ({ children }) => {
 
     // Calculate fraction based on target players for NON-MARQUEE only
     const nonMarqueeTarget = Math.max(0, targetPlayers - marqueeIndices.length);
-    const nonMarqueeTotal = IPL_PLAYERS.length - marqueeIndices.length;
+    const nonMarqueeTotal = (auctionType === 'mini' ? miniEligibleIndices.length : IPL_PLAYERS.length) - marqueeIndices.length;
     const fraction = nonMarqueeTotal > 0 ? (nonMarqueeTarget / nonMarqueeTotal) : 1;
 
     // 2. Select NON-MARQUEE players proportionally by ROLE
@@ -360,8 +427,8 @@ export const AuctionProvider = ({ children }) => {
       const roleIndices = nonMarqueeIndicesByRole[roleName];
       const shuffledRole = shuffleArray(roleIndices);
       
-      const limit = auctionType === 'mega' 
-        ? shuffledRole.length 
+      const limit = auctionType === 'mega' || auctionType === 'mini'
+        ? shuffledRole.length
         : Math.max(1, Math.ceil(shuffledRole.length * fraction));
         
       shuffledRole.slice(0, limit).forEach(idx => selectedPlayersByRole.add(idx));
@@ -369,11 +436,16 @@ export const AuctionProvider = ({ children }) => {
 
     // 2. Build the final auction order maintaining the realistic SET order (Marquee -> Set 1 -> etc.)
     const sets = [...new Set(IPL_PLAYERS.map(p => p.set))];
+    // Build each mode's lot order from its own eligible index set. Mini uses
+    // every non-retained eligible player; other modes keep the role-balanced sample.
+    const auctionPoolIndices = auctionType === 'mini'
+      ? miniEligibleIndices
+      : [...selectedPlayersByRole];
     let randomizedIndices = [];
     sets.forEach(setName => {
       // Only include players from this set who were selected in the role balancing phase
       const setIndices = IPL_PLAYERS
-        .map((p, i) => (p.set === setName && selectedPlayersByRole.has(i)) ? i : -1)
+        .map((p, i) => (p.set === setName && auctionPoolIndices.includes(i)) ? i : -1)
         .filter(i => i !== -1);
         
       randomizedIndices = [...randomizedIndices, ...shuffleArray(setIndices)];
@@ -524,7 +596,7 @@ export const AuctionProvider = ({ children }) => {
 
         const isSold = !!currentData.highBidderId;
         let retentionOffer = null;
-        if (isSold) {
+        if (isSold && preRoomData.auctionType !== 'mini') {
           const originalFranchiseId = getPlayerOriginalFranchise(currentData.playerId);
           const buyerFranchiseId = currentData.highBidderTeamId;
           const eligiblePlayer = (preRoomData.players || []).find((p) =>
@@ -543,7 +615,8 @@ export const AuctionProvider = ({ children }) => {
           const hasSquadSpaceForRtm = eligibleSquadCount < squadLimit;
           const auctionPlayer = IPL_PLAYERS.find((player) => player.id === currentData.playerId);
           const isOverseasPlayer = Boolean(auctionPlayer && auctionPlayer.country !== 'IND');
-          const overseasLimit = preRoomData.auctionType === 'sprint5' ? 2
+          const overseasLimit = preRoomData.auctionType === 'mini' ? 8
+            : preRoomData.auctionType === 'sprint5' ? 2
             : preRoomData.auctionType === 'sprint11' ? 4 : MEGA_OVERSEAS_LIMIT;
           const existingOverseasCount = (Array.isArray(eligibleTeamData.squad) ? eligibleTeamData.squad : [])
             .reduce((count, squadItem) => {
@@ -781,7 +854,26 @@ export const AuctionProvider = ({ children }) => {
         const teamTx = await runTransactionRtdb(teamRef, (current) => {
           const tData = current || {};
           const squad = Array.isArray(tData.squad) ? tData.squad : [];
-          if (squad.some((p) => p?.id === auctionState.playerId)) return;
+          if (squadContainsPlayer(squad, auctionState.playerId)) return;
+          const purse = Number(tData.budgetRemaining ?? defaultBudget);
+          const salePrice = Number(auctionState.currentBid);
+          const squadLimit = Number(roomData.squadLimit || 25);
+          const overseasLimit = roomData.auctionType === 'mini' ? 8 : Number(roomData.overseasLimit || MEGA_OVERSEAS_LIMIT);
+          const playerInfo = IPL_PLAYERS.find((p) => p.id === auctionState.playerId);
+          if (roomData.auctionType === 'mini') {
+            const playerIndex = IPL_PLAYERS.findIndex((p) => p.id === auctionState.playerId);
+            const eligibleMiniIndices = getMiniAuctionEligiblePlayerIndices(IPL_PLAYERS, IPL_2026_RETAINED_BY_FRANCHISE);
+            if (playerIndex < 0 || !eligibleMiniIndices.includes(playerIndex) || !playerInfo) return;
+          }
+          const overseasCount = squad.reduce((count, entry) => {
+            const info = IPL_PLAYERS.find((p) => p.id === (typeof entry === 'string' ? entry : entry?.id));
+            return count + (info && info.country !== 'IND' ? 1 : 0);
+          }, 0);
+          const isNewOverseas = Boolean(playerInfo && playerInfo.country !== 'IND');
+          // Settlement is authoritative: stale client checks cannot bypass purse,
+          // roster-size, or overseas constraints.
+          if (!Number.isFinite(purse) || !Number.isFinite(salePrice) || salePrice < 0 || purse + 1e-9 < salePrice
+            || squad.length >= squadLimit || (isNewOverseas && overseasCount >= overseasLimit)) return;
           return {
             ...tData,
             auctionId: roomId,
@@ -800,6 +892,23 @@ export const AuctionProvider = ({ children }) => {
         const finalTeamData = teamTx.snapshot?.exists() ? teamTx.snapshot.val() : null;
         teamSaleApplied = Boolean(teamTx.committed);
         newTeamData = finalTeamData;
+        if (!teamSaleApplied && !squadContainsPlayer(finalTeamData?.squad, auctionState.playerId)) {
+          const rejectionTime = getSyncedTime();
+          await runTransactionRtdb(liveRef, (current) => {
+            if (!current || current.playerId !== auctionState.playerId || current.status !== 'sold'
+              || current.highBidderId !== auctionState.highBidderId) return;
+            current.status = 'unsold';
+            current.highBidderId = '';
+            current.highBidderName = 'No Bids';
+            current.highBidderTeamId = '';
+            current.currentBid = 0;
+            current.transitionDeadline = rejectionTime + 4500;
+            current.settlementRejected = 'insufficient_or_invalid_purse';
+            return current;
+          });
+          endingPlayerRef.current = false;
+          return;
+        }
 
         // Reconcile room-level counters from the committed team record, not by
         // incrementing a stale room snapshot. This also repairs the counters if a
@@ -950,7 +1059,24 @@ export const AuctionProvider = ({ children }) => {
         const team = current || {};
         const squad = Array.isArray(team.squad) ? team.squad : [];
         // A player in the squad means another client already applied the charge.
-        if (squad.some((p) => p?.id === live.playerId)) return;
+        if (squadContainsPlayer(squad, live.playerId)) return;
+        const purse = Number(team.budgetRemaining ?? defaultBudget);
+        const salePrice = Number(live.currentBid || 0);
+        const squadLimit = Number(roomData.squadLimit || 25);
+        const overseasLimit = roomData.auctionType === 'mini' ? 8 : Number(roomData.overseasLimit || MEGA_OVERSEAS_LIMIT);
+        const playerInfo = IPL_PLAYERS.find((p) => p.id === live.playerId);
+        if (roomData.auctionType === 'mini') {
+          const playerIndex = IPL_PLAYERS.findIndex((p) => p.id === live.playerId);
+          const eligibleMiniIndices = getMiniAuctionEligiblePlayerIndices(IPL_PLAYERS, IPL_2026_RETAINED_BY_FRANCHISE);
+          if (playerIndex < 0 || !eligibleMiniIndices.includes(playerIndex) || !playerInfo) return;
+        }
+        const overseasCount = squad.reduce((count, entry) => {
+          const info = IPL_PLAYERS.find((p) => p.id === (typeof entry === 'string' ? entry : entry?.id));
+          return count + (info && info.country !== 'IND' ? 1 : 0);
+        }, 0);
+        const isNewOverseas = Boolean(playerInfo && playerInfo.country !== 'IND');
+        if (!Number.isFinite(purse) || !Number.isFinite(salePrice) || salePrice < 0 || purse + 1e-9 < salePrice
+          || squad.length >= squadLimit || (isNewOverseas && overseasCount >= overseasLimit)) return;
         return {
           ...team,
           auctionId: roomId,
@@ -966,6 +1092,21 @@ export const AuctionProvider = ({ children }) => {
         };
       });
       const finalTeam = teamTx.snapshot?.exists() ? teamTx.snapshot.val() : null;
+      if (!teamTx.committed && !squadContainsPlayer(finalTeam?.squad, live.playerId)) {
+        await runTransactionRtdb(liveRef, (current) => {
+          if (!current || current.playerId !== live.playerId || current.status !== 'sold'
+            || current.highBidderId !== live.highBidderId) return;
+          current.status = 'unsold';
+          current.highBidderId = '';
+          current.highBidderName = 'No Bids';
+          current.highBidderTeamId = '';
+          current.currentBid = 0;
+          current.transitionDeadline = getSyncedTime() + 4500;
+          current.settlementRejected = 'insufficient_or_invalid_purse';
+          return current;
+        });
+        return;
+      }
       if (!finalTeam) throw new Error('Sale recovery could not find or create the winning team record.');
 
       const playersRef = ref(getRoomDatabase(roomId), `auctions/${roomId}/room/players`);
@@ -1035,6 +1176,29 @@ export const AuctionProvider = ({ children }) => {
       };
     });
   }, [getSyncedTime]);
+
+  // Distributed settlement recovery: every active room client periodically
+  // checks the shared live lot. RTDB transactions in recoverPlayerTransition
+  // arbitrate advancement, so recovery is not dependent on the original host tab.
+  useEffect(() => {
+    const roomId = currentAuction?.id;
+    if (!roomId || currentAuction?.status !== 'active') return;
+    let running = false;
+    const recover = async () => {
+      if (running) return;
+      running = true;
+      try {
+        await recoverPlayerTransition(roomId);
+      } catch (error) {
+        console.error('[Auction] Scheduled settlement recovery failed:', error);
+      } finally {
+        running = false;
+      }
+    };
+    void recover();
+    const recoveryTimer = setInterval(() => { void recover(); }, 1500);
+    return () => clearInterval(recoveryTimer);
+  }, [currentAuction?.id, currentAuction?.status, recoverPlayerTransition]);
 
   const joinRoomDb = useCallback(async (roomId, userId, playerDetails) => {
     // Room codes are allocated with their first digit identifying the Firebase server.
@@ -1185,23 +1349,27 @@ export const AuctionProvider = ({ children }) => {
     if (playerDetails.team) {
       const rtdbTeamSnap = await get(ref(roomDatabase, `auctions/${roomId}/teams/${roomId}_${userId}`));
       if (!rtdbTeamSnap.exists()) {
+        const isMiniAuction = data.auctionType === 'mini';
+        const miniSeed = isMiniAuction ? getMiniAuctionTeamSeed(playerDetails.team) : null;
         const teamDataToSet = {
           auctionId: roomId,
           userId: userId,
           teamId: playerDetails.team,
           teamName: teamDetails?.name || 'Unknown',
-          budgetRemaining: data.settings?.budget || 120.0,
-          spent: 0,
-          squad: [],
-          retentionCardsRemaining: 2
+          budgetRemaining: miniSeed ? miniSeed.budgetRemaining : (data.settings?.budget || 120.0),
+          spent: miniSeed ? miniSeed.spent : 0,
+          squad: miniSeed ? miniSeed.squad : [],
+          retentionCardsRemaining: isMiniAuction ? 0 : 2
         };
         await updateRtdb(ref(roomDatabase, `auctions/${roomId}/teams/${roomId}_${userId}`), teamDataToSet);
       } else {
         const tData = rtdbTeamSnap.val();
         if (tData.teamId !== playerDetails.team) {
+          const miniSeed = data.auctionType === 'mini' ? getMiniAuctionTeamSeed(playerDetails.team) : null;
           await updateRtdb(ref(roomDatabase, `auctions/${roomId}/teams/${roomId}_${userId}`), {
             teamId: playerDetails.team,
-            teamName: teamDetails?.name || 'Unknown'
+            teamName: teamDetails?.name || 'Unknown',
+            ...(miniSeed || {})
           });
         }
       }
@@ -1414,7 +1582,8 @@ export const AuctionProvider = ({ children }) => {
         }
 
         const roomAuctionType = currentRoomData.auctionType || 'mega';
-        const effectiveOverseasLimit = roomAuctionType === 'sprint5' ? 2
+        const effectiveOverseasLimit = roomAuctionType === 'mini' ? 8
+          : roomAuctionType === 'sprint5' ? 2
           : roomAuctionType === 'sprint11' ? 4 : MEGA_OVERSEAS_LIMIT;
         setCurrentAuction({ 
           id: auctionId, 
@@ -1692,7 +1861,7 @@ const markMessageSeen = useCallback(async (roomId, messageId, userId, seenBy) =>
     // Overseas limit check
     const player = IPL_PLAYERS.find(p => p.id === currentAuction.currentAuction?.playerId);
     const isOverseas = player && player.country !== 'IND';
-    const overseasLimit = currentAuction.overseasLimit || MEGA_OVERSEAS_LIMIT;
+    const overseasLimit = currentAuction.auctionType === 'mini' ? 8 : (currentAuction.overseasLimit || MEGA_OVERSEAS_LIMIT);
     if (isOverseas && team.squad) {
       const currentOverseasCount = team.squad.reduce((count, s) => {
         const pInfo = IPL_PLAYERS.find(p => p.id === (typeof s === 'string' ? s : s.id));
@@ -1777,7 +1946,10 @@ const markMessageSeen = useCallback(async (roomId, messageId, userId, seenBy) =>
     // That wait can consume the entire short initial decision window. The RTDB
     // transaction is the authority; use the cached server-adjusted clock and
     // record the phase transition atomically.
-    const liveRef = ref(getRoomDatabase(roomId), `auctions/${roomId}/live`);
+    const database = getRoomDatabase(roomId);
+    const roomSnapshot = await get(ref(database, `auctions/${roomId}/room`));
+    if (roomSnapshot.exists() && roomSnapshot.val()?.auctionType === 'mini') throw new Error('RTM is disabled in Mini Auction.');
+    const liveRef = ref(database, `auctions/${roomId}/live`);
     // Capture when the manager actually clicked. A slow network must not turn an on-time
     // choice into a rejection merely because the transaction reaches Firebase near expiry.
     const decisionStartedAt = getSyncedTime();
@@ -1846,6 +2018,7 @@ const markMessageSeen = useCallback(async (roomId, messageId, userId, seenBy) =>
       get(ref(getRoomDatabase(roomId), `auctions/${roomId}/teams/${roomId}_${user.uid}`))
     ]);
     const roomData = roomSnap.exists() ? roomSnap.val() : {};
+    if (roomData.auctionType === 'mini') throw new Error('RTM is disabled in Mini Auction.');
     const teamData = teamSnap.exists() ? teamSnap.val() : {};
     const counterBid = Number(Number(amount).toFixed(2));
     const result = await runTransactionRtdb(liveRef, (currentData) => {
@@ -1932,10 +2105,13 @@ const markMessageSeen = useCallback(async (roomId, messageId, userId, seenBy) =>
     await set(ref(getRoomDatabase(roomId), `auctions/${roomId}/teams/${roomId}_${botUserId}`), null);
     // Update RTDB team node (0 Firestore cost in lobby!)
     const rtdbTeamSnap = await get(ref(getRoomDatabase(roomId), `auctions/${roomId}/teams/${roomId}_${userId}`));
+    const isMiniAuction = data.auctionType === 'mini';
+    const miniTeamState = isMiniAuction ? getMiniAuctionTeamSeed(newTeamId) : null;
     if (rtdbTeamSnap.exists()) {
       await updateRtdb(ref(getRoomDatabase(roomId), `auctions/${roomId}/teams/${roomId}_${userId}`), {
         teamId: newTeamId,
-        teamName: teamDetails?.name || 'Unknown'
+        teamName: teamDetails?.name || 'Unknown',
+        ...(miniTeamState || {})
       });
     } else {
       const teamDataToSet = {
@@ -1943,10 +2119,10 @@ const markMessageSeen = useCallback(async (roomId, messageId, userId, seenBy) =>
         userId: userId,
         teamId: newTeamId,
         teamName: teamDetails?.name || 'Unknown',
-        budgetRemaining: data.settings?.budget || 120.0,
-        spent: 0,
-        squad: [],
-        retentionCardsRemaining: 2
+        budgetRemaining: miniTeamState ? miniTeamState.budgetRemaining : (data.settings?.budget || 120.0),
+        spent: miniTeamState ? miniTeamState.spent : 0,
+        squad: miniTeamState ? miniTeamState.squad : [],
+        retentionCardsRemaining: isMiniAuction ? 0 : 2
       };
       await updateRtdb(ref(getRoomDatabase(roomId), `auctions/${roomId}/teams/${roomId}_${userId}`), teamDataToSet);
     }
@@ -2297,9 +2473,14 @@ const markMessageSeen = useCallback(async (roomId, messageId, userId, seenBy) =>
       let eligibleRankings = [];
       let analysisModel = 'Eligibility Rules';
       if (payload.length >= 2 || (usesSquadBalanceAnalysis && payload.length === 1)) {
+        if (!user) throw new Error('Please sign in before running AI winner analysis.');
+        const idToken = await user.getIdToken();
         const response = await fetch('/api/analyze-winner', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${idToken}`
+          },
           body: JSON.stringify({ roomId, auctionType: roomData.auctionType || 'mega', franchises: payload })
         });
         const result = await response.json();
@@ -2471,14 +2652,17 @@ const markMessageSeen = useCallback(async (roomId, messageId, userId, seenBy) =>
     const latestRoster = Array.isArray(latest.players) ? latest.players : Object.values(latest.players || {});
     if (!latestRoster.some(p => p && p.id === botUserId && p.isBot)) return;
 
+    const isMiniAuction = latest.auctionType === 'mini';
+    const miniSeed = isMiniAuction ? getMiniAuctionTeamSeed(teamId) : null;
     const teamDataToSet = {
       auctionId: roomId,
       userId: botUserId,
       teamId,
       teamName: teamDetails.name,
-      budgetRemaining: latest.settings?.budget || 120.0,
-      spent: 0,
-      squad: []
+      budgetRemaining: miniSeed ? miniSeed.budgetRemaining : (latest.settings?.budget || 120.0),
+      spent: miniSeed ? miniSeed.spent : 0,
+      squad: miniSeed ? miniSeed.squad : [],
+      retentionCardsRemaining: miniSeed ? 0 : 2
     };
     await set(ref(database, `auctions/${roomId}/teams/${roomId}_${botUserId}`), teamDataToSet);
     await set(ref(database, `auctions/${roomId}/room/lastActivityAt`), Date.now());
@@ -2547,9 +2731,10 @@ const markMessageSeen = useCallback(async (roomId, messageId, userId, seenBy) =>
         userId: bot.id,
         teamId: bot.team,
         teamName: teamDetails.name,
-        budgetRemaining: latestRoom.settings?.budget || roomData.settings?.budget || 120.0,
-        spent: 0,
-        squad: []
+        ...(latestRoom.auctionType === 'mini' ? getMiniAuctionTeamSeed(bot.team) : {
+          budgetRemaining: latestRoom.settings?.budget || roomData.settings?.budget || 120.0,
+          spent: 0, squad: [], retentionCardsRemaining: 2
+        })
       };
     });
     if (Object.keys(teamsToSet).length) {
@@ -2568,7 +2753,7 @@ const markMessageSeen = useCallback(async (roomId, messageId, userId, seenBy) =>
   const lastBotRtmActionRef = React.useRef(null);
 
   useEffect(() => {
-    if (!currentAuction || !user || currentAuction.hostId !== user.uid) return;
+    if (!currentAuction || currentAuction.auctionType === 'mini' || !user || currentAuction.hostId !== user.uid) return;
     const live = currentAuction.currentAuction;
     const offer = live?.retentionOffer;
     if (live?.status !== 'processing_sale' || offer?.status !== 'pending') return;
