@@ -42,7 +42,7 @@ const LandingPage = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [completedRoomCode, setCompletedRoomCode] = useState("");
-  const [selectedServer, setSelectedServer] = useState("auto");
+  const [selectedServer, setSelectedServer] = useState("1");
   const [serverCapacityPrompt, setServerCapacityPrompt] = useState("");
 
   // Public Lobbies state
@@ -53,7 +53,7 @@ const LandingPage = () => {
   const fetchPublicLobbies = async () => {
     setLobbiesLoading(true);
     try {
-      const serverIds = selectedServer === "auto" ? ["1", "2", "3"] : [selectedServer];
+      const serverIds = [selectedServer];
       const directories = await Promise.all(serverIds.map(async (serverId) => {
         const database = serverId === "3" ? await ensureServer3Auth() : serverId === "2" ? await ensureServer2Auth() : rtdb;
         goOnline(database);
@@ -141,7 +141,7 @@ const LandingPage = () => {
         goOnline(rtdb);
         const snapshot = await get(ref(rtdb, `userAuctionHistory/${user.uid}`));
         const allEntries = snapshot.exists() ? Object.values(snapshot.val() || {}) : [];
-        const entries = allEntries.filter((entry) => selectedServer === "auto" || String(entry?.serverId || String(entry?.roomId || "").charAt(0)) === selectedServer);
+        const entries = allEntries.filter((entry) => String(entry?.serverId || String(entry?.roomId || "").charAt(0)) === selectedServer);
         if (entries.some((entry) => String(entry?.serverId || String(entry?.roomId || "").charAt(0)) === "2")) await ensureServer2Auth();
         if (entries.some((entry) => String(entry?.serverId || String(entry?.roomId || "").charAt(0)) === "3")) await ensureServer3Auth();
         const sessions = await Promise.all(entries.map(async (entry) => {
@@ -289,7 +289,7 @@ const LandingPage = () => {
         const allocationResponse = await fetch("/api/server-capacity", {
           method: "POST",
           headers: { "Content-Type": "application/json", Authorization: `Bearer ${idToken}` },
-          body: JSON.stringify({ mode: "allocate", roomSuffix, auctionType })
+          body: JSON.stringify({ mode: "allocate", serverId: selectedServer, roomSuffix, auctionType })
         });
         const allocation = await allocationResponse.json().catch(() => ({}));
         if (!allocationResponse.ok || !allocation.roomId) throw new Error(allocation.error || "Could not allocate an auction server. Please try again.");
@@ -715,7 +715,7 @@ const LandingPage = () => {
                     Auction Server
                   </span>
                   <div className="grid w-full grid-cols-2 sm:inline-flex sm:w-auto items-center rounded-lg border border-white/10 bg-black/30 p-1" role="group" aria-label="Select auction server">
-                    {[{ id: "auto", label: "AUTO" }, { id: "1", label: "SERVER 1" }, { id: "2", label: "SERVER 2" }, { id: "3", label: "SERVER 3" }].map(({ id, label }) => (
+                    {[{ id: "1", label: "SERVER 1" }, { id: "2", label: "SERVER 2" }, { id: "3", label: "SERVER 3" }].map(({ id, label }) => (
                       <button
                         key={id}
                         type="button"
@@ -1422,7 +1422,7 @@ const LandingPage = () => {
             </div>
             <h2 id="server-capacity-title" className="text-base font-black uppercase tracking-wide text-white">Server unavailable</h2>
             <p className="mt-3 text-sm leading-relaxed text-gray-300">
-              Automatic allocation could not create this room. Please try again in a moment.
+              Selected server could not create this room. Please try again or choose another server.
             </p>
             <button
               type="button"
