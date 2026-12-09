@@ -39,7 +39,7 @@ export function canAddMiniAuctionPlayer({ squad, player, playerById, limit = MIN
   if (roster.length >= squadLimit) return { allowed: false, reason: `Squad limit reached (${squadLimit}).` };
   const playerId = String(player.id ?? '');
   if (playerId && roster.some((entry) => String(typeof entry === 'string' ? entry : entry?.id ?? '') === playerId)) return { allowed: false, reason: 'Player is already in this squad.' };
-  if (player.country !== 'IND' && countOverseasPlayers(roster, playerById) >= limit) {
+  if ((player.country === 'OS' || player.type === 'Overseas') && countOverseasPlayers(roster, playerById) >= limit) {
     return { allowed: false, reason: `Overseas player limit reached (${limit}).` };
   }
   return { allowed: true, reason: null };
