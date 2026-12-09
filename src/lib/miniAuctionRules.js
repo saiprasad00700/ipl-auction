@@ -29,7 +29,7 @@ export function countOverseasPlayers(squad, playerById) {
   return (Array.isArray(squad) ? squad : []).reduce((count, entry) => {
     const id = typeof entry === 'string' ? entry : entry?.id;
     const player = playerById(id);
-    return count + (player && player.country !== 'IND' ? 1 : 0);
+    return count + (player && (player.country === 'OS' || player.type === 'Overseas') ? 1 : 0);
   }, 0);
 }
 
