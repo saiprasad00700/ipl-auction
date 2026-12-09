@@ -32,5 +32,11 @@ jobs:
       - name: Install Firebase CLI
         run: npm install --global firebase-tools
 
-      - name: Deploy Realtime Database rules
-        run: firebase deploy --only database --project ipl-auction-friends-3fc71 --non-interactive
+      - name: Deploy Realtime Database rules to all room shards
+        shell: bash
+        run: |
+          set -euo pipefail
+          for project in ipl-auction-friends-3fc71 ss-auction-server-2 ss-auction-server-3; do
+            echo "Deploying RTDB rules to ${project}"
+            firebase deploy --only database --project "${project}" --non-interactive
+          done
