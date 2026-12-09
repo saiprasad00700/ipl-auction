@@ -3,7 +3,6 @@ import { MINI_AUCTION_2027_PLAYERS } from './miniAuction2027Pool';
 
 const norm = (name) => String(name || '').normalize('NFKD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-z0-9]/gi, '').toLowerCase();
 const legacyByName = new Map(LEGACY_PLAYERS.map((p) => [norm(p.name), p]));
-const rosterNames = new Set(MINI_AUCTION_2027_PLAYERS.map((p) => norm(p.name)));
 
 // Keep original catalogue indices stable for older modes; explicitly mark their
 // Mini eligibility. Append roster-only entrants with deterministic IDs.

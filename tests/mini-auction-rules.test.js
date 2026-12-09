@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { IPL_PLAYERS } from '../src/data/players.js';
+import { IPL_PLAYERS } from '../src/data/miniAuction2027Catalogue.js';
 import { IPL_2026_RETAINED_BY_FRANCHISE, IPL_2026_RETAINED_PURSE_LEFT_CRORE } from '../src/data/miniAuction2026Retentions.js';
 import { getMiniAuctionEligiblePlayerIndices, countOverseasPlayers, canAddMiniAuctionPlayer } from '../src/lib/miniAuctionRules.js';
 
@@ -40,12 +40,12 @@ test('Mini Auction excludes MS Dhoni aliases and explicitly ineligible/retired c
 
 test('Mini Auction overseas quota is eight and blocks the ninth overseas player', () => {
   const roster = Array.from({ length: 8 }, (_, i) => ({ id: `os-${i}` }));
-  const byId = (id) => ({ country: id.startsWith('os-') ? 'AUS' : 'IND' });
+  const byId = (id) => ({ type: id.startsWith('os-') ? 'Overseas' : 'Indian', country: id.startsWith('os-') ? 'AUS' : 'IND' });
   assert.equal(countOverseasPlayers(roster, byId), 8);
-  assert.deepEqual(canAddMiniAuctionPlayer({ squad: roster, player: { country: 'AUS' }, playerById: byId }), {
+  assert.deepEqual(canAddMiniAuctionPlayer({ squad: roster, player: { country: 'AUS', type: 'Overseas' }, playerById: byId }), {
     allowed: false, reason: 'Overseas player limit reached (8).'
   });
-  assert.equal(canAddMiniAuctionPlayer({ squad: roster, player: { country: 'IND' }, playerById: byId }).allowed, true);
+  assert.equal(canAddMiniAuctionPlayer({ squad: roster, player: { country: 'IND', type: 'Indian' }, playerById: byId }).allowed, true);
 });
 
 
