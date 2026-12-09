@@ -8,17 +8,20 @@ export const MINI_AUCTION_2027_SETS = [
       {
         "name": "Bevon Jacobs",
         "role": "Batsman",
-        "basePrice": 2
+        "basePrice": 2,
+        "country": "NZ"
       },
       {
         "name": "Daryl Mitchell",
         "role": "Batsman",
-        "basePrice": 2
+        "basePrice": 2,
+        "country": "NZ"
       },
       {
         "name": "Jake Fraser-McGurk",
         "role": "Batsman",
-        "basePrice": 2
+        "basePrice": 2,
+        "country": "AU"
       },
       {
         "name": "Karun Nair",
@@ -28,17 +31,20 @@ export const MINI_AUCTION_2027_SETS = [
       {
         "name": "Pathum Nissanka",
         "role": "Batsman",
-        "basePrice": 0.75
+        "basePrice": 0.75,
+        "country": "LK"
       },
       {
         "name": "Shimron Hetmyer",
         "role": "Batsman",
-        "basePrice": 2
+        "basePrice": 2,
+        "country": "WI"
       },
       {
         "name": "Sineth Jayawardena",
         "role": "Batsman",
-        "basePrice": 0.75
+        "basePrice": 0.75,
+        "country": "LK"
       }
     ]
   },
@@ -49,7 +55,8 @@ export const MINI_AUCTION_2027_SETS = [
       {
         "name": "Ben Stokes",
         "role": "All-Rounder",
-        "basePrice": 2
+        "basePrice": 2,
+        "country": "ENG"
       },
       {
         "name": "Deepak Hooda",
@@ -59,32 +66,38 @@ export const MINI_AUCTION_2027_SETS = [
       {
         "name": "Dian Forrester",
         "role": "All-Rounder",
-        "basePrice": 0.75
+        "basePrice": 0.75,
+        "country": "SA"
       },
       {
         "name": "Duan Jansen",
         "role": "All-Rounder",
-        "basePrice": 1
+        "basePrice": 1,
+        "country": "SA"
       },
       {
         "name": "Nathan Smith",
         "role": "All-Rounder",
-        "basePrice": 1
+        "basePrice": 1,
+        "country": "NZ"
       },
       {
         "name": "Rachin Ravindra",
         "role": "All-Rounder",
-        "basePrice": 2
+        "basePrice": 2,
+        "country": "NZ"
       },
       {
         "name": "Shamar Springer",
         "role": "All-Rounder",
-        "basePrice": 0.75
+        "basePrice": 0.75,
+        "country": "WI"
       },
       {
         "name": "Wanindu Hasaranga",
         "role": "All-Rounder",
-        "basePrice": 2
+        "basePrice": 2,
+        "country": "LK"
       }
     ]
   },
@@ -95,12 +108,14 @@ export const MINI_AUCTION_2027_SETS = [
       {
         "name": "Connor Esterhuizen",
         "role": "Wicket-Keeper",
-        "basePrice": 0.75
+        "basePrice": 0.75,
+        "country": "SA"
       },
       {
         "name": "Kusal Mendis",
         "role": "Wicket-Keeper",
-        "basePrice": 1
+        "basePrice": 1,
+        "country": "LK"
       },
       {
         "name": "Rahul Tripathi",
@@ -110,7 +125,8 @@ export const MINI_AUCTION_2027_SETS = [
       {
         "name": "Shai Hope",
         "role": "Wicket-Keeper",
-        "basePrice": 2
+        "basePrice": 2,
+        "country": "WI"
       }
     ]
   },
@@ -126,7 +142,8 @@ export const MINI_AUCTION_2027_SETS = [
       {
         "name": "Anrich Nortje",
         "role": "Bowler",
-        "basePrice": 2
+        "basePrice": 2,
+        "country": "SA"
       },
       {
         "name": "Avesh Khan",
@@ -146,12 +163,14 @@ export const MINI_AUCTION_2027_SETS = [
       {
         "name": "Matheesha Pathirana",
         "role": "Bowler",
-        "basePrice": 2
+        "basePrice": 2,
+        "country": "LK"
       },
       {
         "name": "Trent Boult",
         "role": "Bowler",
-        "basePrice": 2
+        "basePrice": 2,
+        "country": "NZ"
       },
       {
         "name": "Tushar Deshpande",
@@ -167,22 +186,26 @@ export const MINI_AUCTION_2027_SETS = [
       {
         "name": "Allah Mohammad Ghazanfar",
         "role": "Bowler",
-        "basePrice": 1.5
+        "basePrice": 1.5,
+        "country": "AFG"
       },
       {
         "name": "Arab Gul",
         "role": "Bowler",
-        "basePrice": 0.75
+        "basePrice": 0.75,
+        "country": "AFG"
       },
       {
         "name": "Maheesh Theekshana",
         "role": "Bowler",
-        "basePrice": 1
+        "basePrice": 1,
+        "country": "LK"
       },
       {
         "name": "Mujeeb Ur Rahman",
         "role": "Bowler",
-        "basePrice": 2
+        "basePrice": 2,
+        "country": "AFG"
       }
     ]
   },
@@ -423,42 +446,50 @@ export const MINI_AUCTION_2027_SETS = [
       {
         "name": "Dan Lawrence",
         "role": "All-Rounder",
-        "basePrice": 2
+        "basePrice": 2,
+        "country": "ENG"
       },
       {
         "name": "James Coles",
         "role": "All-Rounder",
-        "basePrice": 0.75
+        "basePrice": 0.75,
+        "country": "ENG"
       },
       {
         "name": "Keemo Paul",
         "role": "All-Rounder",
-        "basePrice": 1.5
+        "basePrice": 1.5,
+        "country": "WI"
       },
       {
         "name": "Michael Bracewell",
         "role": "All-Rounder",
-        "basePrice": 2
+        "basePrice": 2,
+        "country": "NZ"
       },
       {
         "name": "Nikhil Chaudhary",
         "role": "All-Rounder",
-        "basePrice": 1
+        "basePrice": 1,
+        "country": "AU"
       },
       {
         "name": "Tom Curran",
         "role": "All-Rounder",
-        "basePrice": 2
+        "basePrice": 2,
+        "country": "ENG"
       },
       {
         "name": "Wiaan Mulder",
         "role": "All-Rounder",
-        "basePrice": 2
+        "basePrice": 2,
+        "country": "SA"
       },
       {
         "name": "Will Sutherland",
         "role": "All-Rounder",
-        "basePrice": 0.75
+        "basePrice": 0.75,
+        "country": "AU"
       }
     ]
   },
@@ -474,17 +505,20 @@ export const MINI_AUCTION_2027_SETS = [
       {
         "name": "Mahli Beardman",
         "role": "Bowler",
-        "basePrice": 2
+        "basePrice": 2,
+        "country": "AU"
       },
       {
         "name": "Riley Meredith",
         "role": "Bowler",
-        "basePrice": 1.5
+        "basePrice": 1.5,
+        "country": "AU"
       },
       {
         "name": "Shamar Joseph",
         "role": "Bowler",
-        "basePrice": 0.75
+        "basePrice": 0.75,
+        "country": "WI"
       },
       {
         "name": "Shivam Mavi",
@@ -494,12 +528,14 @@ export const MINI_AUCTION_2027_SETS = [
       {
         "name": "Sonny Baker",
         "role": "Bowler",
-        "basePrice": 2
+        "basePrice": 2,
+        "country": "ENG"
       },
       {
         "name": "Spencer Johnson",
         "role": "Bowler",
-        "basePrice": 2
+        "basePrice": 2,
+        "country": "AU"
       },
       {
         "name": "Umran Malik",
@@ -607,7 +643,8 @@ export const MINI_AUCTION_2027_SETS = [
       {
         "name": "Andries Gous",
         "role": "Wicket-Keeper",
-        "basePrice": 0.5
+        "basePrice": 0.5,
+        "country": "SA"
       },
       {
         "name": "Aryan Juyal",
@@ -745,32 +782,38 @@ export const MINI_AUCTION_2027_SETS = [
       {
         "name": "Daniel Sams",
         "role": "All-Rounder",
-        "basePrice": 1.5
+        "basePrice": 1.5,
+        "country": "AU"
       },
       {
         "name": "David Wiese",
         "role": "All-Rounder",
-        "basePrice": 1.5
+        "basePrice": 1.5,
+        "country": "NAM"
       },
       {
         "name": "Matthew Forde",
         "role": "All-Rounder",
-        "basePrice": 1.25
+        "basePrice": 1.25,
+        "country": "WI"
       },
       {
         "name": "Mohammad Nabi",
         "role": "All-Rounder",
-        "basePrice": 1
+        "basePrice": 1,
+        "country": "AFG"
       },
       {
         "name": "Nqobani Mokoena",
         "role": "All-Rounder",
-        "basePrice": 0.75
+        "basePrice": 0.75,
+        "country": "SA"
       },
       {
         "name": "Roston Chase",
         "role": "All-Rounder",
-        "basePrice": 0.75
+        "basePrice": 0.75,
+        "country": "WI"
       }
     ]
   },
@@ -781,32 +824,38 @@ export const MINI_AUCTION_2027_SETS = [
       {
         "name": "Adam Milne",
         "role": "Bowler",
-        "basePrice": 2
+        "basePrice": 2,
+        "country": "NZ"
       },
       {
         "name": "Blessing Muzarabani",
         "role": "Bowler",
-        "basePrice": 0.75
+        "basePrice": 0.75,
+        "country": "ZIM"
       },
       {
         "name": "Dilshan Madushanka",
         "role": "Bowler",
-        "basePrice": 0.75
+        "basePrice": 0.75,
+        "country": "LK"
       },
       {
         "name": "Fazalhaq Farooqi",
         "role": "Bowler",
-        "basePrice": 2
+        "basePrice": 2,
+        "country": "AFG"
       },
       {
         "name": "Gerald Coetzee",
         "role": "Bowler",
-        "basePrice": 2
+        "basePrice": 2,
+        "country": "SA"
       },
       {
         "name": "Ottneil Baartman",
         "role": "Bowler",
-        "basePrice": 1
+        "basePrice": 1,
+        "country": "SA"
       },
       {
         "name": "Umesh Yadav",
@@ -816,7 +865,8 @@ export const MINI_AUCTION_2027_SETS = [
       {
         "name": "Will O'Rourke",
         "role": "Bowler",
-        "basePrice": 2
+        "basePrice": 2,
+        "country": "NZ"
       }
     ]
   },
@@ -857,7 +907,8 @@ export const MINI_AUCTION_2027_SETS = [
       {
         "name": "Paul Walter",
         "role": "Batsman",
-        "basePrice": 0.5
+        "basePrice": 0.5,
+        "country": "ENG"
       },
       {
         "name": "Rahul Kumar",
@@ -965,7 +1016,8 @@ export const MINI_AUCTION_2027_SETS = [
       {
         "name": "Jakeem Pollard",
         "role": "Bowler",
-        "basePrice": 0.4
+        "basePrice": 0.4,
+        "country": "WI"
       },
       {
         "name": "KM Asif",
@@ -1000,7 +1052,8 @@ export const MINI_AUCTION_2027_SETS = [
       {
         "name": "Tom Balkin",
         "role": "Bowler",
-        "basePrice": 0.3
+        "basePrice": 0.3,
+        "country": "NZ"
       }
     ]
   },
@@ -1031,7 +1084,8 @@ export const MINI_AUCTION_2027_SETS = [
       {
         "name": "Khairullah Nikmal",
         "role": "Bowler",
-        "basePrice": 0.3
+        "basePrice": 0.3,
+        "country": "AFG"
       },
       {
         "name": "Mayur Patel",
@@ -1057,27 +1111,32 @@ export const MINI_AUCTION_2027_SETS = [
       {
         "name": "Chris Green",
         "role": "All-Rounder",
-        "basePrice": 0.75
+        "basePrice": 0.75,
+        "country": "AU"
       },
       {
         "name": "Dunith Wellalage",
         "role": "All-Rounder",
-        "basePrice": 1
+        "basePrice": 1,
+        "country": "LK"
       },
       {
         "name": "Eathan Bosch",
         "role": "All-Rounder",
-        "basePrice": 0.75
+        "basePrice": 0.75,
+        "country": "SA"
       },
       {
         "name": "Jason Smith",
         "role": "All-Rounder",
-        "basePrice": 0.75
+        "basePrice": 0.75,
+        "country": "SA"
       },
       {
         "name": "Zak Foulkes",
         "role": "All-Rounder",
-        "basePrice": 1
+        "basePrice": 1,
+        "country": "NZ"
       }
     ]
   },
@@ -1088,27 +1147,32 @@ export const MINI_AUCTION_2027_SETS = [
       {
         "name": "Billy Stanlake",
         "role": "Bowler",
-        "basePrice": 1.25
+        "basePrice": 1.25,
+        "country": "AU"
       },
       {
         "name": "Dushmantha Chameera",
         "role": "Bowler",
-        "basePrice": 1
+        "basePrice": 1,
+        "country": "LK"
       },
       {
         "name": "Kwena Maphaka",
         "role": "Bowler",
-        "basePrice": 0.75
+        "basePrice": 0.75,
+        "country": "SA"
       },
       {
         "name": "Lizaad Williams",
         "role": "Bowler",
-        "basePrice": 0.75
+        "basePrice": 0.75,
+        "country": "SA"
       },
       {
         "name": "Matthew Fisher",
         "role": "Bowler",
-        "basePrice": 1
+        "basePrice": 1,
+        "country": "ENG"
       }
     ]
   },
@@ -1231,7 +1295,8 @@ export const MINI_AUCTION_2027_SETS = [
       {
         "name": "JJ Basson",
         "role": "Bowler",
-        "basePrice": 0.3
+        "basePrice": 0.3,
+        "country": "SA"
       },
       {
         "name": "Rakshan Readdi",
@@ -1257,27 +1322,32 @@ export const MINI_AUCTION_2027_SETS = [
       {
         "name": "Blair Tickner",
         "role": "Bowler",
-        "basePrice": 1
+        "basePrice": 1,
+        "country": "NZ"
       },
       {
         "name": "Jayden Seales",
         "role": "Bowler",
-        "basePrice": 1.5
+        "basePrice": 1.5,
+        "country": "WI"
       },
       {
         "name": "Matthew Potts",
         "role": "Bowler",
-        "basePrice": 0.75
+        "basePrice": 0.75,
+        "country": "ENG"
       },
       {
         "name": "Reece Topley",
         "role": "Bowler",
-        "basePrice": 0.75
+        "basePrice": 0.75,
+        "country": "ENG"
       },
       {
         "name": "Richard Gleeson",
         "role": "Bowler",
-        "basePrice": 1.5
+        "basePrice": 1.5,
+        "country": "ENG"
       }
     ]
   },
@@ -1298,7 +1368,8 @@ export const MINI_AUCTION_2027_SETS = [
       {
         "name": "Matthew de Villiers",
         "role": "Batsman",
-        "basePrice": 0.3
+        "basePrice": 0.3,
+        "country": "SA"
       },
       {
         "name": "Musaif Ajaz",
@@ -1339,7 +1410,8 @@ export const MINI_AUCTION_2027_SETS = [
       {
         "name": "Jordan Thompson",
         "role": "All-Rounder",
-        "basePrice": 0.5
+        "basePrice": 0.5,
+        "country": "ENG"
       },
       {
         "name": "Madhav Singh Pathania",
@@ -1483,7 +1555,8 @@ export const MINI_AUCTION_2027_SETS = [
       {
         "name": "Gideon Peters",
         "role": "Bowler",
-        "basePrice": 0.3
+        "basePrice": 0.3,
+        "country": "SA"
       },
       {
         "name": "Harsh Tanna",
@@ -1560,7 +1633,8 @@ export const MINI_AUCTION_2027_SETS = [
       {
         "name": "Amshi de Silva",
         "role": "All-Rounder",
-        "basePrice": 0.4
+        "basePrice": 0.4,
+        "country": "LK"
       },
       {
         "name": "Aryan Pandey",
