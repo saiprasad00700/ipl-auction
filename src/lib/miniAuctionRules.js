@@ -85,7 +85,7 @@ export function getMiniAuctionEligiblePlayerIndices(players, retainedByFranchise
     .map((player, index) => ({ player, index }))
     .filter(({ player }) => {
       const name = normalize(player?.name);
-      return !retainedNames.has(name)
+      return player?.miniAuctionEligible === true\n        && !retainedNames.has(name)
         && !excluded.has(name)
         && player?.retired !== true
         && player?.miniAuctionEligible !== false;

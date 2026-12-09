@@ -4,7 +4,7 @@ import { db, getServerTime, isServerTimeSynced, rtdb, server2Rtdb, ensureServer2
 import { supabase } from '../lib/supabase';
 import { trackAnalyticsEvent } from '../lib/insights';
 import { reportGuardianError } from '../lib/guardian';
-import { IPL_PLAYERS } from '../data/players';
+import { IPL_PLAYERS } from '../data/miniAuction2027Catalogue';
 import { IPL_2026_RETAINED_BY_FRANCHISE, IPL_2026_RETAINED_PURSE_LEFT_CRORE, normalizePlayerName } from '../data/miniAuction2026Retentions';
 import { getMiniAuctionEligiblePlayerIndices } from '../lib/miniAuctionRules';
 import { evaluateBotBid } from '../lib/botEngine';
