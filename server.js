@@ -207,23 +207,6 @@ async function reserveEstimatedRoom(serverId, roomId, auctionType) {
   return { serverId: String(serverId), roomId, weight };
 }
 
-async function chooseAutomaticFirebaseServer() {
-  // Prefer Server 3 for all new rooms. Server 2 is the fallback.
-  // Server 1 remains readable for existing rooms but is intentionally excluded
-  // from new automatic allocations because it has reached its usage limit.
-  const priority = ['3', '2'];
-  const checks = await Promise.all(priority.map(async (serverId) => {
-    try {
-      return { ...(await getEstimatedServerLoad(serverId)), available: true };
-    } catch (error) {
-      console.warn(`[Server allocator] Server ${serverId} load check failed:`, error?.message || error);
-      return { serverId, estimatedUnits: Number.POSITIVE_INFINITY, available: false };
-    }
-  }));
-  const selected = checks.find((server) => server.available);
-  if (!selected) throw new Error('Server 3 and fallback Server 2 are currently unavailable for room allocation');
-  return { serverId: selected.serverId, servers: checks };
-}
 
 let firebaseServer2AdminPromise;
 async function getFirebaseServer2AdminServices() {
@@ -918,7 +901,6 @@ readRows('analytics_presence_snapshots', 'sampled_at,online_players,active_playe
       const body = await readBody(req);
       let serverId = String(body.serverId || '');
       let roomId = '';
-      let loadSnapshot = null;
       if (body.mode === 'allocate') {
         const suffix = String(body.roomSuffix || '').toUpperCase();
         if (!/^[A-Z0-9]{4,12}$/.test(suffix)) return sendJson(res, 400, { error: 'Invalid room code suffix' });
@@ -934,8 +916,7 @@ readRows('analytics_presence_snapshots', 'sampled_at,online_players,active_playe
         ok: true,
         serverId: reservation.serverId,
         roomId: reservation.roomId,
-        estimatedWeight: reservation.weight,
-        loads: loadSnapshot
+        estimatedWeight: reservation.weight
       });
     } catch (error) {
       console.warn('[Server allocator] Request failed:', error?.message || error);
