@@ -214,6 +214,7 @@ const AuctionRoom = () => {
    const displayAuctionState = liveAuctionState?.status === 'processing_sale'
       ? liveAuctionState
       : (optimisticState || liveAuctionState);
+   const isMiniAuctionRoom = (currentAuction?.auctionType || 'mega') === 'mini';
 
 useEffect(() => {
       if (!displayAuctionState?.isPaused && displayAuctionState?.status !== 'paused') return undefined;
@@ -1425,7 +1426,7 @@ useEffect(() => {
                                        ₹{(teamDoc?.budgetRemaining || (currentAuction?.settings?.budget || 120.0)).toFixed(1)} Cr
                                     </span>
                                     <span className="text-[9px] font-bold text-gray-400 uppercase tracking-widest mt-1 block">{teamDoc?.squad?.length || 0}/{currentAuction?.squadLimit || 25} players</span>
-                                    <span className="text-[9px] font-bold text-amber-300 uppercase tracking-wider mt-1 block">RTM: {teamDoc?.retentionCardsRemaining ?? 2}/2</span>
+                                    {!isMiniAuctionRoom && <span className="text-[9px] font-bold text-amber-300 uppercase tracking-wider mt-1 block">RTM: {teamDoc?.retentionCardsRemaining ?? 2}/2</span>}
                                  </div>
                                  <ChevronDown size={12} className={`text-gray-500 transition-transform duration-300 ${isSelected ? 'rotate-180' : ''}`} />
                               </div>
@@ -1482,7 +1483,7 @@ useEffect(() => {
                                                                      <div className="flex items-center gap-1 min-w-0">
                                                                         <h5 className="text-[10px] font-semibold text-gray-200 truncate max-w-[80px]">{p?.name}</h5>
                                                                         {p?.retained && <span className="shrink-0 rounded px-1 py-0.5 text-[7px] font-black uppercase tracking-wide text-emerald-300 bg-emerald-300/10 border border-emerald-300/25">RETAINED</span>}
-                                                                        {p?.rtmUsed && <span className="shrink-0 rounded px-1 py-0.5 text-[7px] font-black uppercase tracking-wide text-amber-300 bg-amber-300/10 border border-amber-300/25">Used RTM</span>}
+                                                                        {!isMiniAuctionRoom && {p?.rtmUsed && <span className="shrink-0 rounded px-1 py-0.5 text-[7px] font-black uppercase tracking-wide text-amber-300 bg-amber-300/10 border border-amber-300/25">Used RTM</span>}}
                                                                      </div>
                                                                   </div>
                                                                </div>
@@ -2143,7 +2144,7 @@ useEffect(() => {
          </AnimatePresence>
 
          <AnimatePresence>
-            {displayAuctionState?.status === 'processing_sale' && displayAuctionState?.retentionOffer?.status === 'pending' && retentionDecisionPendingFor !== String(displayAuctionState?.retentionOffer?.expiresAt) && locallyDismissedRetentionOffer !== String(displayAuctionState?.retentionOffer?.expiresAt) && (() => {
+            {!isMiniAuctionRoom && {displayAuctionState?.status === 'processing_sale' && displayAuctionState?.retentionOffer?.status === 'pending' && retentionDecisionPendingFor !== String(displayAuctionState?.retentionOffer?.expiresAt) && locallyDismissedRetentionOffer !== String(displayAuctionState?.retentionOffer?.expiresAt) && (() => {
                const offer = displayAuctionState.retentionOffer;
                const eligible = offer.eligibleUserId === user?.uid;
                const myFranchiseId = team?.teamId || roomTeams?.find((t) => t.userId === user?.uid)?.teamId;
