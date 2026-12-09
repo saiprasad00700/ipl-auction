@@ -27,9 +27,16 @@ jobs:
       - name: Install Firebase CLI
         run: npm install --global firebase-tools
 
-      # Authenticate separately for each project. Each service-account JSON
-      # secret must belong to, or have Firebase Database Admin access in, its
-      # target project. Explicit IDs prevent alias/name confusion.
+      # Validate each key's embedded project_id before authenticating/deploying.
+      # This prevents accidentally using a valid service-account key for the wrong Firebase project.
+      - name: Validate primary service-account project
+        env:
+          SA_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+        run: |
+          test -n "$SA_JSON" || { echo "Primary service-account secret is empty"; exit 1; }
+          ACTUAL=$(printf '%s' "$SA_JSON" | jq -r '.project_id')
+          test "$ACTUAL" = "ipl-auction-friends-3fc71" || { echo "Primary key project_id mismatch (got $ACTUAL)"; exit 1; }
+
       - name: Authenticate to primary Firebase project
         uses: google-github-actions/auth@v2
         with:
@@ -38,6 +45,14 @@ jobs:
       - name: Deploy primary RTDB rules
         run: firebase deploy --only database --project ipl-auction-friends-3fc71 --non-interactive
 
+      - name: Validate Server 2 service-account project
+        env:
+          SA_JSON: ${{ secrets.FIREBASE_SERVER2_SERVICE_ACCOUNT_JSON }}
+        run: |
+          test -n "$SA_JSON" || { echo "Server 2 service-account secret is empty"; exit 1; }
+          ACTUAL=$(printf '%s' "$SA_JSON" | jq -r '.project_id')
+          test "$ACTUAL" = "ss-auction-server-2" || { echo "Server 2 key project_id mismatch (got $ACTUAL)"; exit 1; }
+
       - name: Authenticate to Server 2 Firebase project
         uses: google-github-actions/auth@v2
         with:
@@ -45,6 +60,14 @@ jobs:
 
       - name: Deploy Server 2 RTDB rules
         run: firebase deploy --only database --project ss-auction-server-2 --non-interactive
+
+      - name: Validate Server 3 service-account project
+        env:
+          SA_JSON: ${{ secrets.FIREBASE_SERVER3_SERVICE_ACCOUNT_JSON }}
+        run: |
+          test -n "$SA_JSON" || { echo "Server 3 service-account secret is empty"; exit 1; }
+          ACTUAL=$(printf '%s' "$SA_JSON" | jq -r '.project_id')
+          test "$ACTUAL" = "ss-auction-server-3" || { echo "Server 3 key project_id mismatch (got $ACTUAL)"; exit 1; }
 
       - name: Authenticate to Server 3 Firebase project
         uses: google-github-actions/auth@v2
