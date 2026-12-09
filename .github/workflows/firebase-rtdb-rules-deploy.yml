@@ -2,14 +2,6 @@ name: Deploy Firebase Realtime Database Rules
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - main
-    paths:
-      - "database.rules.json"
-      - "firebase.json"
-      - ".firebaserc"
-      - ".github/workflows/firebase-rtdb-rules-deploy.yml"
 
 permissions:
   contents: read
