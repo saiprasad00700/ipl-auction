@@ -922,10 +922,8 @@ readRows('analytics_presence_snapshots', 'sampled_at,online_players,active_playe
       if (body.mode === 'allocate') {
         const suffix = String(body.roomSuffix || '').toUpperCase();
         if (!/^[A-Z0-9]{4,12}$/.test(suffix)) return sendJson(res, 400, { error: 'Invalid room code suffix' });
-        const allocation = await chooseAutomaticFirebaseServer();
-        serverId = allocation.serverId;
+        if (!['1', '2', '3'].includes(serverId)) return sendJson(res, 400, { error: 'Choose Server 1, 2, or 3 explicitly' });
         roomId = serverId + suffix;
-        loadSnapshot = allocation.servers;
       } else if (body.mode === 'reserve') {
         roomId = String(body.roomId || '').toUpperCase();
       } else {
