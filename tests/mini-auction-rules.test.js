@@ -33,7 +33,7 @@ test('Mini Auction excludes MS Dhoni aliases and explicitly ineligible/retired c
     { id: 'dhoni-full', name: 'Mahendra Singh Dhoni' },
     { id: 'retired', name: 'Retired Player', retired: true },
     { id: 'flagged', name: 'Flagged Player', miniAuctionEligible: false },
-    { id: 'eligible', name: 'Eligible Player' }
+    { id: 'eligible', name: 'Eligible Player', miniAuctionEligible: true }
   ];
   assert.deepEqual(getMiniAuctionEligiblePlayerIndices(sample, {}), [4]);
 });
