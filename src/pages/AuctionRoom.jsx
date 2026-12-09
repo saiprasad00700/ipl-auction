@@ -2144,7 +2144,7 @@ useEffect(() => {
          </AnimatePresence>
 
          <AnimatePresence>
-            {!isMiniAuctionRoom && {displayAuctionState?.status === 'processing_sale' && displayAuctionState?.retentionOffer?.status === 'pending' && retentionDecisionPendingFor !== String(displayAuctionState?.retentionOffer?.expiresAt) && locallyDismissedRetentionOffer !== String(displayAuctionState?.retentionOffer?.expiresAt) && (() => {
+            {!isMiniAuctionRoom && displayAuctionState?.status === 'processing_sale' && displayAuctionState?.retentionOffer?.status === 'pending' && retentionDecisionPendingFor !== String(displayAuctionState?.retentionOffer?.expiresAt) && locallyDismissedRetentionOffer !== String(displayAuctionState?.retentionOffer?.expiresAt) && (() => {
                const offer = displayAuctionState.retentionOffer;
                const eligible = offer.eligibleUserId === user?.uid;
                const myFranchiseId = team?.teamId || roomTeams?.find((t) => t.userId === user?.uid)?.teamId;
