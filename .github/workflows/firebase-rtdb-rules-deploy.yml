@@ -19,11 +19,6 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Authenticate to Google Cloud
-        uses: google-github-actions/auth@v2
-        with:
-          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
-
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
@@ -32,11 +27,29 @@ jobs:
       - name: Install Firebase CLI
         run: npm install --global firebase-tools
 
-      - name: Deploy Realtime Database rules to all room shards
-        shell: bash
-        run: |
-          set -euo pipefail
-          for project in ipl-auction-friends-3fc71 ss-auction-server-2 ss-auction-server-3; do
-            echo "Deploying RTDB rules to ${project}"
-            firebase deploy --only database --project "${project}" --non-interactive
-          done
+      # Authenticate separately for each project. Each service-account JSON
+      # secret must belong to, or have Firebase Database Admin access in, its
+      # target project. Explicit IDs prevent alias/name confusion.
+      - name: Authenticate to primary Firebase project
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+
+      - name: Deploy primary RTDB rules
+        run: firebase deploy --only database --project ipl-auction-friends-3fc71 --non-interactive
+
+      - name: Authenticate to Server 2 Firebase project
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVER2_SERVICE_ACCOUNT_JSON }}
+
+      - name: Deploy Server 2 RTDB rules
+        run: firebase deploy --only database --project ss-auction-server-2 --non-interactive
+
+      - name: Authenticate to Server 3 Firebase project
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVER3_SERVICE_ACCOUNT_JSON }}
+
+      - name: Deploy Server 3 RTDB rules
+        run: firebase deploy --only database --project ss-auction-server-3 --non-interactive
