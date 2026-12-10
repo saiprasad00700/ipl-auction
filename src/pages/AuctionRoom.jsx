@@ -7,6 +7,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useAuction } from '../contexts/AuctionContext';
 import { useAuth } from '../contexts/AuthContext';
 import { IPL_PLAYERS } from '../data/players';
+import { IPL_PLAYERS as MINI_AUCTION_PLAYERS } from '../data/miniAuction2027Catalogue';
 import {
    Wallet,
    History,
@@ -82,6 +83,10 @@ const AuctionRoom = () => {
       getSyncedTime
    } = useAuction();
    const { user, logout } = useAuth();
+   // Keep Mini Auction roster rendering and player-order indexes aligned with the
+   // authoritative catalogue used by AuctionContext settlement. Other modes retain
+   // their original catalogue untouched.
+   const auctionPlayers = currentAuction?.auctionType === 'mini' ? MINI_AUCTION_PLAYERS : auctionPlayers;
    const [timeLeft, setTimeLeft] = useState(15);
    const [error, setError] = useState('');
    const [copied, setCopied] = useState(false);
@@ -325,7 +330,7 @@ useEffect(() => {
 
    const mySquadPlayers = useMemo(() => (team?.squad || []).map((item) => {
       const playerId = typeof item === 'string' ? item : item?.id;
-      const player = IPL_PLAYERS.find((p) => p.id === playerId);
+      const player = auctionPlayers.find((p) => p.id === playerId);
       return player ? { ...player, bid: typeof item === 'object' ? item.bid : 0 } : null;
    }).filter(Boolean), [team?.squad]);
 
@@ -465,7 +470,7 @@ useEffect(() => {
 
    // Real-time team ratings calculated entirely in browser memory (0 DB / infra cost)
    const liveTeamRatings = useMemo(() => {
-      const playerMap = new Map(IPL_PLAYERS.map(p => [p.id, p]));
+      const playerMap = new Map(auctionPlayers.map(p => [p.id, p]));
       const ratingMap = {};
 
       TEAMS.forEach(team => {
@@ -507,7 +512,7 @@ useEffect(() => {
       });
 
       return { ratingMap, rankedTeams };
-   }, [roomTeams, IPL_PLAYERS]);
+   }, [roomTeams, auctionPlayers]);
 
 
    // Audio unlocker for mobile devices
@@ -569,7 +574,7 @@ useEffect(() => {
 
 
    const currentPlayer = useMemo(() => {
-      return IPL_PLAYERS.find(p => p.id === displayAuctionState?.playerId) || IPL_PLAYERS[0];
+      return auctionPlayers.find(p => p.id === displayAuctionState?.playerId) || auctionPlayers[0];
    }, [displayAuctionState?.playerId]);
 
    const [isTtsEnabled, setIsTtsEnabled] = useState(true);
@@ -764,16 +769,16 @@ useEffect(() => {
          });
       });
 
-      const playerOrder = currentAuction?.playerOrder || Array.from({ length: IPL_PLAYERS.length }, (_, i) => i);
+      const playerOrder = currentAuction?.playerOrder || Array.from({ length: auctionPlayers.length }, (_, i) => i);
       const currentPlayerId = displayAuctionState?.playerId;
-      const currentPlayerIndexInOrder = playerOrder.indexOf(IPL_PLAYERS.findIndex(p => p.id === currentPlayerId));
+      const currentPlayerIndexInOrder = playerOrder.indexOf(auctionPlayers.findIndex(p => p.id === currentPlayerId));
 
       const upcoming = [];
       const sold = [];
       const unsold = [];
 
       playerOrder.forEach((idx, i) => {
-         const p = IPL_PLAYERS[idx];
+         const p = auctionPlayers[idx];
          if (!p) return;
          if (soldIds.has(p.id)) {
             sold.push({ ...p, ...soldWithBids[p.id] });
@@ -1062,7 +1067,7 @@ useEffect(() => {
       if (isOverseas) {
          const overseasCount = team?.squad?.filter(s => {
             const pid = typeof s === 'string' ? s : s.id;
-            const p = IPL_PLAYERS.find(pl => pl.id === pid);
+            const p = auctionPlayers.find(pl => pl.id === pid);
             return p?.country !== 'IND';
          }).length || 0;
 
@@ -1446,7 +1451,7 @@ useEffect(() => {
                                           
                                           <span>Overseas: <span className="text-white">{(teamDoc?.squad?.filter(s => {
                                              const pid = typeof s === 'string' ? s : s.id;
-                                             return IPL_PLAYERS.find(pl => pl.id === pid)?.country !== 'IND';
+                                             return auctionPlayers.find(pl => pl.id === pid)?.country !== 'IND';
                                           }).length || 0)}/{currentAuction?.overseasLimit || MEGA_OVERSEAS_LIMIT}</span></span>
                                        </div>
 
@@ -1458,7 +1463,7 @@ useEffect(() => {
                                                    const bidVal = typeof s === 'string' ? null : s.bid;
                                                    const rtmUsed = typeof s === 'object' && Boolean(s.rtmUsed);
                                                    const retained = typeof s === 'object' && Boolean(s.retained);
-                                                   const pInfo = IPL_PLAYERS.find(pl => pl.id === pid);
+                                                   const pInfo = auctionPlayers.find(pl => pl.id === pid);
                                                    return { ...pInfo, bidVal, rtmUsed, retained };
                                                 });
 
@@ -1767,7 +1772,7 @@ useEffect(() => {
                                     {team && (() => {
                                        const osCount = (team.squad || []).filter(s => {
                                           const pid = typeof s === 'string' ? s : s.id;
-                                          return IPL_PLAYERS.find(pl => pl.id === pid)?.country !== 'IND';
+                                          return auctionPlayers.find(pl => pl.id === pid)?.country !== 'IND';
                                        }).length;
                                        const totalBudget = currentAuction?.settings?.budget || 120;
 
@@ -2148,7 +2153,7 @@ useEffect(() => {
                const eligible = offer.eligibleUserId === user?.uid;
                const myFranchiseId = team?.teamId || roomTeams?.find((t) => t.userId === user?.uid)?.teamId;
                const counterBidder = offer.buyerId === user?.uid || (myFranchiseId && myFranchiseId === offer.buyerTeamId);
-               const player = IPL_PLAYERS.find((p) => p.id === offer.playerId);
+               const player = auctionPlayers.find((p) => p.id === offer.playerId);
                const secondsLeft = Math.max(0, Math.ceil((Number(offer.expiresAt) - getSyncedTime()) / 1000));
                return (
                   <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[160] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
@@ -2618,7 +2623,7 @@ useEffect(() => {
 
 const SoldCard = ({ msg }) => {
    const cardRef = useRef(null);
-   const player = IPL_PLAYERS.find(p => p.id === msg.metadata.playerId);
+   const player = auctionPlayers.find(p => p.id === msg.metadata.playerId);
    const team = TEAMS.find(t => t.id === msg.metadata.teamId);
    const slogan = TEAM_SLOGANS[msg.metadata.teamId] || { slogan: 'IPL 2025!', hashtag: '#IPL' };
 
