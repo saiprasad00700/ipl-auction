@@ -332,7 +332,7 @@ useEffect(() => {
       const playerId = typeof item === 'string' ? item : item?.id;
       const player = auctionPlayers.find((p) => p.id === playerId);
       return player ? { ...player, bid: typeof item === 'object' ? item.bid : 0 } : null;
-   }).filter(Boolean), [team?.squad]);
+   }).filter(Boolean), [team?.squad, auctionPlayers]);
 
    const savedPlayingXI = team?.playingXI;
    const hasSubmittedPlayingXI = Boolean(savedPlayingXI?.submittedAt
@@ -1921,7 +1921,7 @@ useEffect(() => {
                                              animate={{ opacity: 1, y: 0 }}
                                              className="py-1 sm:py-2"
                                           >
-                                             <SoldCard msg={msg} />
+                                             <SoldCard msg={msg} players={auctionPlayers} />
                                           </motion.div>
                                        );
                                     }
@@ -2621,9 +2621,9 @@ useEffect(() => {
    );
 };
 
-const SoldCard = ({ msg }) => {
+const SoldCard = ({ msg, players = IPL_PLAYERS }) => {
    const cardRef = useRef(null);
-   const player = auctionPlayers.find(p => p.id === msg.metadata.playerId);
+   const player = players.find(p => p.id === msg.metadata.playerId);
    const team = TEAMS.find(t => t.id === msg.metadata.teamId);
    const slogan = TEAM_SLOGANS[msg.metadata.teamId] || { slogan: 'IPL 2025!', hashtag: '#IPL' };
 
