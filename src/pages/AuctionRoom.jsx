@@ -86,7 +86,7 @@ const AuctionRoom = () => {
    // Keep Mini Auction roster rendering and player-order indexes aligned with the
    // authoritative catalogue used by AuctionContext settlement. Other modes retain
    // their original catalogue untouched.
-   const auctionPlayers = currentAuction?.auctionType === 'mini' ? MINI_AUCTION_PLAYERS : auctionPlayers;
+   const auctionPlayers = currentAuction?.auctionType === 'mini' ? MINI_AUCTION_PLAYERS : IPL_PLAYERS;
    const [timeLeft, setTimeLeft] = useState(15);
    const [error, setError] = useState('');
    const [copied, setCopied] = useState(false);
