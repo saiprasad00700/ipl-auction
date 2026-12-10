@@ -9,6 +9,7 @@ on:
       - cinematic-3d-rebuild
       - feature/ss-auction-insights-phase-1
       - feature/cricketdata-player-stats
+      - feature/mini-auction-2026-retentions
   pull_request:
     branches:
       - main
