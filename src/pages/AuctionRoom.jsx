@@ -575,7 +575,7 @@ useEffect(() => {
 
    const currentPlayer = useMemo(() => {
       return auctionPlayers.find(p => p.id === displayAuctionState?.playerId) || auctionPlayers[0];
-   }, [displayAuctionState?.playerId]);
+   }, [displayAuctionState?.playerId, auctionPlayers]);
 
    const [isTtsEnabled, setIsTtsEnabled] = useState(true);
    const [ttsSpeed, setTtsSpeed] = useState(1.15); // configurable pace
@@ -790,7 +790,7 @@ useEffect(() => {
       });
 
       return { upcoming, sold, unsold };
-   }, [currentAuction?.playerOrder, displayAuctionState?.playerId, roomTeams]);
+   }, [currentAuction?.playerOrder, displayAuctionState?.playerId, roomTeams, auctionPlayers]);
 
    const filteredPlayers = useMemo(() => {
       let players = [];
