@@ -7,6 +7,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useAuction } from '../contexts/AuctionContext';
 import { useAuth } from '../contexts/AuthContext';
 import { IPL_PLAYERS } from '../data/players';
+import { IPL_PLAYERS as MINI_AUCTION_PLAYERS } from '../data/miniAuction2027Catalogue';
 import {
    Wallet,
    History,
@@ -82,6 +83,8 @@ const AuctionRoom = () => {
       getSyncedTime
    } = useAuction();
    const { user, logout } = useAuth();
+   // Mini mode must resolve player IDs against the same expanded catalogue as settlement.
+   const auctionPlayers = currentAuction?.auctionType === 'mini' ? MINI_AUCTION_PLAYERS : IPL_PLAYERS;
    const [timeLeft, setTimeLeft] = useState(15);
    const [error, setError] = useState('');
    const [copied, setCopied] = useState(false);
@@ -326,9 +329,9 @@ useEffect(() => {
 
    const mySquadPlayers = useMemo(() => (team?.squad || []).map((item) => {
       const playerId = typeof item === 'string' ? item : item?.id;
-      const player = IPL_PLAYERS.find((p) => p.id === playerId);
+      const player = auctionPlayers.find((p) => p.id === playerId);
       return player ? { ...player, bid: typeof item === 'object' ? item.bid : 0 } : null;
-   }).filter(Boolean), [team?.squad]);
+   }).filter(Boolean), [team?.squad, auctionPlayers]);
 
    const savedPlayingXI = team?.playingXI;
    const hasSubmittedPlayingXI = Boolean(savedPlayingXI?.submittedAt
@@ -1917,7 +1920,7 @@ useEffect(() => {
                                              animate={{ opacity: 1, y: 0 }}
                                              className="py-1 sm:py-2"
                                           >
-                                             <SoldCard msg={msg} />
+                                             <SoldCard msg={msg} players={auctionPlayers} />
                                           </motion.div>
                                        );
                                     }
@@ -2617,9 +2620,9 @@ useEffect(() => {
    );
 };
 
-const SoldCard = ({ msg }) => {
+const SoldCard = ({ msg, players = IPL_PLAYERS }) => {
    const cardRef = useRef(null);
-   const player = IPL_PLAYERS.find(p => p.id === msg.metadata.playerId);
+   const player = players.find(p => p.id === msg.metadata.playerId);
    const team = TEAMS.find(t => t.id === msg.metadata.teamId);
    const slogan = TEAM_SLOGANS[msg.metadata.teamId] || { slogan: 'IPL 2025!', hashtag: '#IPL' };
 
