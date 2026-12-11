@@ -944,6 +944,10 @@ export const AuctionProvider = ({ children }) => {
         type: isSold ? 'sold_card' : 'log',
         metadata: isSold ? {
           playerId: auctionState.playerId,
+          playerName: player?.name || playerNameStr,
+          playerImage: player?.image || '',
+          playerRole: player?.role || '',
+          playerCountry: player?.country || '',
           teamId: auctionState.highBidderTeamId,
           bid: auctionState.currentBid,
           buyerId: auctionState.highBidderId,
