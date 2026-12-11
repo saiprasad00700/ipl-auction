@@ -2643,7 +2643,11 @@ useEffect(() => {
 
 const SoldCard = ({ msg, players = IPL_PLAYERS }) => {
    const cardRef = useRef(null);
-   const player = players.find(p => p.id === msg.metadata.playerId);\n   const playerName = msg.metadata.playerName || player?.name;\n   const playerImage = msg.metadata.playerImage || player?.image;\n   const playerRole = msg.metadata.playerRole || player?.role;\n   const playerCountry = msg.metadata.playerCountry || player?.country;
+   const player = players.find(p => p.id === msg.metadata.playerId);
+   const playerName = msg.metadata.playerName || player?.name;
+   const playerImage = msg.metadata.playerImage || player?.image;
+   const playerRole = msg.metadata.playerRole || player?.role;
+   const playerCountry = msg.metadata.playerCountry || player?.country;
    const team = TEAMS.find(t => t.id === msg.metadata.teamId);
    const slogan = TEAM_SLOGANS[msg.metadata.teamId] || { slogan: 'IPL 2025!', hashtag: '#IPL' };
 
