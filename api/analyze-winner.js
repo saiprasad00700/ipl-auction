@@ -225,7 +225,7 @@ MODE RULES:
 - Return every franchise exactly once, with unique ranks 1..N.
 
 Return ONLY valid JSON:
-{"rankings":[{"franchiseId":"...","rank":1,"score":87,"summary":"Specific comparison-based explanation including strengths, weaknesses and decisive reason.","strengths":["..."],"risks":["..."]}]}
+{"rankings":[{"franchiseId":"...","rank":1,"score":87,"categoryScores":{"batting":88,"bowling":82,"balance":85,"depth":79,"recentForm":84},"evidenceConfidence":"medium","summary":"Specific comparison-based explanation including strengths, weaknesses and decisive reason.","strengths":["..."],"risks":["..."]}]}
 
 Auction room: ${roomId}
 Franchises:
@@ -258,7 +258,7 @@ EXPLANATION REQUIRED FOR EVERY FRANCHISE:
 - Be specific to the players and roles in the supplied squad. Avoid generic praise, repetitive summaries, and unsupported statistical claims.
 
 Return ONLY valid JSON in this exact shape:
-{"rankings":[{"franchiseId":"...","rank":1,"score":87,"summary":"Concise explanation of why this team earned this rank, including its key strength, weakness, and decisive comparison.","strengths":["..."],"risks":["..."]}]}
+{"rankings":[{"franchiseId":"...","rank":1,"score":87,"categoryScores":{"batting":88,"bowling":82,"balance":85,"depth":79,"recentForm":84},"evidenceConfidence":"medium","summary":"Concise explanation of why this team earned this rank, including its key strength, weakness, and decisive comparison.","strengths":["..."],"risks":["..."]}]}
 Every input franchiseId must appear exactly once. Ranks must be a permutation of 1..N with no ties. Keep summaries concise but meaningful; strengths and risks must be specific to the supplied franchise squad.
 
 Auction room: ${roomId}
@@ -300,11 +300,17 @@ ${JSON.stringify(normalized)}`;
                             franchiseId: { type: "STRING" },
                             rank: { type: "INTEGER" },
                             score: { type: "NUMBER" },
+                            categoryScores: {
+                              type: "OBJECT", properties: {
+                                batting: { type: "NUMBER" }, bowling: { type: "NUMBER" }, balance: { type: "NUMBER" }, depth: { type: "NUMBER" }, recentForm: { type: "NUMBER" }
+                              }, required: ["batting", "bowling", "balance", "depth", "recentForm"]
+                            },
+                            evidenceConfidence: { type: "STRING", enum: ["high", "medium", "low"] },
                             summary: { type: "STRING" },
                             strengths: { type: "ARRAY", items: { type: "STRING" } },
                             risks: { type: "ARRAY", items: { type: "STRING" } },
                           },
-                          required: ["franchiseId", "rank", "score", "summary", "strengths", "risks"],
+                          required: ["franchiseId", "rank", "score", "categoryScores", "evidenceConfidence", "summary", "strengths", "risks"],
                         },
                       },
                     },
@@ -385,7 +391,11 @@ ${JSON.stringify(normalized)}`;
       const validRanks = rows.every((item) =>
         Number.isInteger(item.rank) && item.rank >= 1 && item.rank <= expectedIds.length
       ) && new Set(rows.map((item) => item.rank)).size === expectedIds.length;
-      return { rows, valid: validIds && validRanks };
+      const validScores = rows.every((item) => Number.isFinite(Number(item.score)) && Number(item.score) >= 0 && Number(item.score) <= 100 &&
+        item.categoryScores && ["batting", "bowling", "balance", "depth", "recentForm"].every((key) => Number.isFinite(Number(item.categoryScores[key])) && Number(item.categoryScores[key]) >= 0 && Number(item.categoryScores[key]) <= 100) &&
+        ["high", "medium", "low"].includes(item.evidenceConfidence));
+      const scoreOrderConsistent = rows.slice().sort((a,b)=>a.rank-b.rank).every((item,index,ordered)=> index===0 || Number(ordered[index-1].score) >= Number(item.score));
+      return { rows, valid: validIds && validRanks && validScores && scoreOrderConsistent };
     };
 
     let validation = validateRankings(parsed.rankings);
@@ -431,11 +441,17 @@ There must be exactly ${expectedIds.length} ranking objects and ranks must be th
                         franchiseId: { type: "STRING" },
                         rank: { type: "INTEGER" },
                         score: { type: "NUMBER" },
+                            categoryScores: {
+                              type: "OBJECT", properties: {
+                                batting: { type: "NUMBER" }, bowling: { type: "NUMBER" }, balance: { type: "NUMBER" }, depth: { type: "NUMBER" }, recentForm: { type: "NUMBER" }
+                              }, required: ["batting", "bowling", "balance", "depth", "recentForm"]
+                            },
+                            evidenceConfidence: { type: "STRING", enum: ["high", "medium", "low"] },
                         summary: { type: "STRING" },
                         strengths: { type: "ARRAY", items: { type: "STRING" } },
                         risks: { type: "ARRAY", items: { type: "STRING" } },
                       },
-                      required: ["franchiseId", "rank", "score", "summary", "strengths", "risks"],
+                      required: ["franchiseId", "rank", "score", "categoryScores", "evidenceConfidence", "summary", "strengths", "risks"],
                     },
                   },
                 },
@@ -479,7 +495,9 @@ There must be exactly ${expectedIds.length} ranking objects and ranks must be th
       .map((item) => ({
         franchiseId: item.franchiseId,
         rank: item.rank,
-        score: Number.isFinite(Number(item.score)) ? Math.max(0, Math.min(100, Number(item.score))) : null,
+        score: Number(item.score),
+        categoryScores: Object.fromEntries(["batting", "bowling", "balance", "depth", "recentForm"].map((key) => [key, Math.max(0, Math.min(100, Number(item.categoryScores[key])))])),
+        evidenceConfidence: item.evidenceConfidence,
         summary: getText(item.summary).slice(0, 1200),
         strengths: Array.isArray(item.strengths) ? item.strengths.slice(0, 6).map(getText).filter(Boolean) : [],
         risks: Array.isArray(item.risks) ? item.risks.slice(0, 6).map(getText).filter(Boolean) : [],
