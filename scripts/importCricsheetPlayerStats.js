@@ -54,11 +54,11 @@ for (const file of files) {
           if (p) {
             let b=batting.get(batter);
             if (!b) { b={runs:0,balls:0,fours:0,sixes:0,dismissal:null}; batting.set(batter,b); }
-            b.runs += sum(delivery.batter_runs===undefined?delivery:"", "batter_runs");
+            b.runs += sum(delivery.runs, "batter");
             if (!delivery.extras || (!delivery.extras.wides && !delivery.extras.noballs)) b.balls++;
-            if (delivery.batter_runs===4) b.fours++;
-            if (delivery.batter_runs===6) b.sixes++;
-            p._bat= p._bat || b;
+            if (delivery.runs?.batter===4) b.fours++;
+            if (delivery.runs?.batter===6) b.sixes++;
+            p._bat= b;
           }
         }
         if (bowler) {
@@ -66,7 +66,7 @@ for (const file of files) {
           if (p) {
             p._bowl=p._bowl||{balls:0,runs:0,wickets:0,maidens:0};
             const ex=delivery.extras||{};
-            p._bowl.runs += sum(delivery,"runs") - sum(ex,"byes") - sum(ex,"legbyes") - sum(ex,"penalty");
+            p._bowl.runs += sum(delivery.runs,"total") - sum(ex,"byes") - sum(ex,"legbyes") - sum(ex,"penalty");
             if (!ex.wides && !ex.noballs) p._bowl.balls++;
             for (const w of delivery.wickets||[]) if (!["run out","retired hurt","obstructing the field"].includes(String(w.kind).toLowerCase())) p._bowl.wickets++;
           }
