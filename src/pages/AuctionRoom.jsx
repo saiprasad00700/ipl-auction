@@ -580,8 +580,10 @@ useEffect(() => {
 
 
    const currentPlayer = useMemo(() => {
-      return IPL_PLAYERS.find(p => p.id === displayAuctionState?.playerId) || IPL_PLAYERS[0];
-   }, [displayAuctionState?.playerId]);
+      const activeId = displayAuctionState?.playerId;
+      if (activeId == null) return null;
+      return auctionPlayers.find((p) => String(p.id) === String(activeId)) || null;
+   }, [auctionPlayers, displayAuctionState?.playerId]);
 
    const [isTtsEnabled, setIsTtsEnabled] = useState(true);
    const [ttsSpeed, setTtsSpeed] = useState(1.15); // configurable pace
