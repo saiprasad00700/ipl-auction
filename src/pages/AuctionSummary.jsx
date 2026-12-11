@@ -505,6 +505,36 @@ const AuctionSummary = () => {
                           {entry.disqualified ? <span className="text-xs font-black text-red-300">DISQUALIFIED</span> : entry.score != null && Number.isFinite(Number(entry.score)) && <span className="text-xs font-black text-emerald-200">{entry.score}/100</span>}
                         </div>
                         <p className="text-sm text-gray-300 mt-2">{entry.summary || 'AI squad assessment'}</p>
+                        {entry.evidenceConfidence && (
+                          <div className="mt-3 flex flex-wrap items-center gap-2">
+                            <span className="text-[9px] font-black uppercase tracking-wider text-gray-500">Evidence confidence</span>
+                            <span className={`rounded-full border px-2.5 py-1 text-[9px] font-black uppercase tracking-wider ${
+                              entry.evidenceConfidence === 'high' ? 'border-emerald-300/30 bg-emerald-300/10 text-emerald-200' :
+                              entry.evidenceConfidence === 'medium' ? 'border-amber-300/30 bg-amber-300/10 text-amber-200' :
+                              'border-rose-300/30 bg-rose-300/10 text-rose-200'
+                            }`}>{entry.evidenceConfidence}</span>
+                          </div>
+                        )}
+                        {entry.categoryScores && (
+                          <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            {[
+                              ['Batting', entry.categoryScores.batting],
+                              ['Bowling', entry.categoryScores.bowling],
+                              ['Balance', entry.categoryScores.balance],
+                              ['Depth', entry.categoryScores.depth],
+                              ['Recent form', entry.categoryScores.recentForm]
+                            ].filter(([, value]) => Number.isFinite(Number(value))).map(([label, value]) => (
+                              <div key={label}>
+                                <div className="flex justify-between text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-1">
+                                  <span>{label}</span><span>{Number(value)}/100</span>
+                                </div>
+                                <div className="h-2 rounded-full bg-white/10 overflow-hidden">
+                                  <div className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-cyan-300" style={{ width: `${Math.max(0, Math.min(100, Number(value)))}%` }} />
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        )}
                         {entry.strengths?.length > 0 && <p className="text-xs text-emerald-300 mt-3"><strong>Strengths:</strong> {entry.strengths.join(' · ')}</p>}
                         {entry.risks?.length > 0 && <p className="text-xs text-amber-300 mt-2"><strong>Risks:</strong> {entry.risks.join(' · ')}</p>}
                       </div>
