@@ -25,7 +25,10 @@ const playerId = (name) => {
   return catalogue.get(normalize(name))?.id || null;
 };
 const sum = (o,k) => Number(o?.[k] || 0);
+const dismissedKindsExcluded = new Set(["run out", "retired hurt", "retired out", "obstructing the field"]);
+if (!fs.statSync(dir).isDirectory()) throw new Error("CRICSHEET_DIR must point to the extracted directory of match JSON files.");
 const files = fs.readdirSync(dir).filter(f => f.endsWith(".json"));
+if (!files.length) throw new Error("No .json match files found in CRICSHEET_DIR.");
 const records = new Map();
 let unmatched = new Set();
 for (const file of files) {
@@ -40,7 +43,7 @@ for (const file of files) {
   const perMatch = new Map();
   const get = name => {
     const id = idFor(name);
-    if (!id) { unmatched.add(name); return null; }
+    if (!id) { if (name) unmatched.add(name); return null; }
     if (!perMatch.has(id)) perMatch.set(id,{player_id:id,player_name:byId.get(id).name,season,match_id:matchId,match_name:`${info.teams?.join(" vs ") || "IPL match"} (${info.dates?.[0] || season})`,batting_innings:[],bowling_innings:[]});
     return perMatch.get(id);
   };
@@ -55,10 +58,10 @@ for (const file of files) {
             let b=batting.get(batter);
             if (!b) { b={runs:0,balls:0,fours:0,sixes:0,dismissal:null}; batting.set(batter,b); }
             b.runs += sum(delivery.runs, "batter");
-            if (!delivery.extras || (!delivery.extras.wides && !delivery.extras.noballs)) b.balls++;
+            if (!delivery.extras?.wides && !delivery.extras?.noballs) b.balls++;
             if (delivery.runs?.batter===4) b.fours++;
             if (delivery.runs?.batter===6) b.sixes++;
-            p._bat= b;
+            
           }
         }
         if (bowler) {
@@ -68,12 +71,12 @@ for (const file of files) {
             const ex=delivery.extras||{};
             p._bowl.runs += sum(delivery.runs,"total") - sum(ex,"byes") - sum(ex,"legbyes") - sum(ex,"penalty");
             if (!ex.wides && !ex.noballs) p._bowl.balls++;
-            for (const w of delivery.wickets||[]) if (!["run out","retired hurt","obstructing the field"].includes(String(w.kind).toLowerCase())) p._bowl.wickets++;
+            for (const w of delivery.wickets||[]) if (!dismissedKindsExcluded.has(String(w.kind).toLowerCase())) p._bowl.wickets++;
           }
         }
         for (const w of delivery.wickets||[]) {
           const p=get(w.player_out);
-          if (p && p._bat) p._bat.dismissal=w.kind || "out";
+          if (p) { const b=batting.get(w.player_out); if (b) b.dismissal=w.kind || "out"; }
         }
       }
     }
