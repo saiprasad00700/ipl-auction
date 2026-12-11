@@ -759,6 +759,8 @@ useEffect(() => {
    const currentBid = displayAuctionState?.currentBid || 0;
    const nextBidAmount = getNextBidAmount(currentBid, currentPlayer?.basePrice || 0, currentPlayer?.set);
    const playerCategories = useMemo(() => {
+      // Always categorize against the catalogue used by this auction mode.
+      const pool = auctionPlayers;
       const soldIds = new Set();
       const soldWithBids = {};
       roomTeams.forEach(t => {
@@ -768,16 +770,16 @@ useEffect(() => {
          });
       });
 
-      const playerOrder = currentAuction?.playerOrder || Array.from({ length: IPL_PLAYERS.length }, (_, i) => i);
+      const playerOrder = currentAuction?.playerOrder || Array.from({ length: pool.length }, (_, i) => i);
       const currentPlayerId = displayAuctionState?.playerId;
-      const currentPlayerIndexInOrder = playerOrder.indexOf(IPL_PLAYERS.findIndex(p => p.id === currentPlayerId));
+      const currentPlayerIndexInOrder = playerOrder.indexOf(pool.findIndex(p => p.id === currentPlayerId));
 
       const upcoming = [];
       const sold = [];
       const unsold = [];
 
       playerOrder.forEach((idx, i) => {
-         const p = IPL_PLAYERS[idx];
+         const p = pool[idx];
          if (!p) return;
          if (soldIds.has(p.id)) {
             sold.push({ ...p, ...soldWithBids[p.id] });
@@ -789,7 +791,7 @@ useEffect(() => {
       });
 
       return { upcoming, sold, unsold };
-   }, [currentAuction?.playerOrder, displayAuctionState?.playerId, roomTeams]);
+   }, [currentAuction?.playerOrder, currentAuction?.auctionType, displayAuctionState?.playerId, roomTeams, auctionPlayers]);
 
    const filteredPlayers = useMemo(() => {
       let players = [];
