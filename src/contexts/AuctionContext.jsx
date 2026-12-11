@@ -2211,7 +2211,8 @@ const markMessageSeen = useCallback(async (roomId, messageId, userId, seenBy) =>
     // Only MEGA requires a submitted Playing XI and keeps its 18-player minimum.
     // Classic and every Sprint variant are ranked from the complete squad.
     const isMegaAuction = (roomData.auctionType || 'mega') === 'mega';
-    const usesSquadBalanceAnalysis = !isMegaAuction;
+    const requiresPlayingXI = ['mega', 'mini'].includes(roomData.auctionType || 'mega');
+    const usesSquadBalanceAnalysis = !requiresPlayingXI;
     const disqualifiedNames = [];
     const teamsRef = ref(getRoomDatabase(roomId), `auctions/${roomId}/teams`);
     const teamsSnap = await get(teamsRef);
@@ -2313,8 +2314,10 @@ const markMessageSeen = useCallback(async (roomId, messageId, userId, seenBy) =>
     if (!user || roomData.hostId !== user.uid) return;
     if (roomData.status !== 'awaiting_xi') return;
 
-    // Classic and Sprint analyze the full squad immediately; only MEGA uses Playing XI.
-    const usesSquadBalanceAnalysis = (roomData.auctionType || 'mega') !== 'mega';
+    // Classic and Sprint analyze the full squad; MEGA and MINI require submitted Playing XI.
+    const isMegaAuction = (roomData.auctionType || 'mega') === 'mega';
+    const requiresPlayingXI = ['mega', 'mini'].includes(roomData.auctionType || 'mega');
+    const usesSquadBalanceAnalysis = !requiresPlayingXI;
     const readinessRef = ref(getRoomDatabase(roomId), `auctions/${roomId}/teams`);
     const readinessSnap = await get(readinessRef);
     const readinessData = readinessSnap.val() || {};
@@ -2322,7 +2325,7 @@ const markMessageSeen = useCallback(async (roomId, messageId, userId, seenBy) =>
       .filter(([, t]) => t?.teamId && t.teamId !== 'NONE');
     // Enforce the 18-player minimum only in MEGA, including auctions that
     // reach this phase through the natural end-of-bidding path.
-    if (!usesSquadBalanceAnalysis) {
+    if (isMegaAuction) {
       const disqualificationUpdates = {};
       for (const [teamKey, team] of allParticipatingTeams) {
         const squadCount = Array.isArray(team.squad) ? team.squad.length : 0;
@@ -2342,7 +2345,7 @@ const markMessageSeen = useCallback(async (roomId, messageId, userId, seenBy) =>
     const readinessTeams = allParticipatingTeams
       .map(([, team]) => team)
       .filter((team) => !team.disqualified);
-    const noEligibleMegaFranchises = !usesSquadBalanceAnalysis
+    const noEligibleMegaFranchises = isMegaAuction
       && allParticipatingTeams.length > 0
       && readinessTeams.length === 0;
 

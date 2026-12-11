@@ -298,7 +298,7 @@ useEffect(() => {
 
    useEffect(() => {
       if (currentAuction?.status !== 'awaiting_xi' || !currentAuction?.xiSubmissionDeadline) return;
-      const usesSquadBalanceAnalysis = (currentAuction.auctionType || 'mega') !== 'mega';
+      const usesSquadBalanceAnalysis = !['mega', 'mini'].includes(currentAuction.auctionType || 'mega');
       const tick = () => {
          const allParticipatingTeams = roomTeams.filter((t) => t?.teamId && t.teamId !== 'NONE');
          const isMegaAuction = (currentAuction.auctionType || 'mega') === 'mega';
@@ -2414,7 +2414,7 @@ useEffect(() => {
             )}
          </AnimatePresence>
 
-         {currentAuction?.status === 'awaiting_xi' && (currentAuction?.auctionType || 'mega') === 'mega' && (
+         {currentAuction?.status === 'awaiting_xi' && ['mega', 'mini'].includes(currentAuction?.auctionType || 'mega') && (
             <div className="fixed inset-0 z-[100] bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-6">
                <div className="w-full max-w-4xl max-h-[94vh] overflow-y-auto bg-[#0b1422] border border-white/10 rounded-3xl p-4 sm:p-7 shadow-2xl">
                   <p className="text-emerald-300 text-[10px] font-black uppercase tracking-[0.25em]">Auction complete</p>
