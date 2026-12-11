@@ -196,11 +196,33 @@ export default async function handler(req, res) {
   const attachRecentStats = (player) => {
     if (!player || typeof player !== "object") return player;
     const seasons = recentStatsByPlayer.get(getText(player.id));
-    return {
+    const seasonRows = seasons
+      ? [...seasons.values()].sort((a, b) => a.season - b.season).map(summarizeSeason)
+      : [];
+    if (!seasonRows.length) return {
       ...player,
-      recentIplStats: seasons
-        ? [...seasons.values()].sort((a, b) => a.season - b.season).map(summarizeSeason)
-        : { status: "no_mapped_recent_ipl_records" }
+      recentIplStats: { status: "no_mapped_recent_ipl_records" },
+      recentPerformanceEvidence: { status: "unavailable", confidence: "none", score: null, battingScore: null, bowlingScore: null, matches: 0, explanation: "No mapped IPL match records in 2024–2026." }
+    };
+    const matches = seasonRows.reduce((n, row) => n + row.matches, 0);
+    const batting = seasonRows.reduce((a, row) => ({ innings:a.innings+row.batting.innings, runs:a.runs+row.batting.runs, balls:a.balls+row.batting.balls, dismissals:a.dismissals+row.batting.dismissals }), {innings:0,runs:0,balls:0,dismissals:0});
+    const bowling = seasonRows.reduce((a, row) => ({ innings:a.innings+row.bowling.innings, balls:a.balls+row.bowling.balls, runsConceded:a.runsConceded+row.bowling.runsConceded, wickets:a.wickets+row.bowling.wickets }), {innings:0,balls:0,runsConceded:0,wickets:0});
+    const batAverage = batting.dismissals > 0 ? batting.runs / batting.dismissals : null;
+    const batSR = batting.balls > 0 ? batting.runs * 100 / batting.balls : null;
+    const economy = bowling.balls > 0 ? bowling.runsConceded * 6 / bowling.balls : null;
+    const bowlAverage = bowling.wickets > 0 ? bowling.runsConceded / bowling.wickets : null;
+    // Bounded transparent heuristic, not an official IPL rating.
+    const battingScore = batting.innings > 0 ? Math.round(Math.max(0,Math.min(100,35+Math.min(25,batting.runs/12)+(batSR==null?0:Math.max(-15,Math.min(20,(batSR-125)*.4)))+(batAverage==null?0:Math.max(-10,Math.min(20,(batAverage-22)*.55)))))) : null;
+    const bowlingScore = bowling.innings > 0 ? Math.round(Math.max(0,Math.min(100,45+Math.min(25,bowling.wickets*4)+(economy==null?0:Math.max(-20,Math.min(20,(8.5-economy)*5)))+(bowlAverage==null?0:Math.max(-10,Math.min(10,(30-bowlAverage)*.3)))))) : null;
+    const components = [battingScore,bowlingScore].filter(Number.isFinite);
+    return {
+      ...player, recentIplStats: seasonRows,
+      recentPerformanceEvidence: {
+        status:"available", confidence:matches>=15?"high":matches>=5?"medium":"low", matches,
+        battingScore, bowlingScore, score:components.length?Math.round(components.reduce((a,b)=>a+b,0)/components.length):null,
+        metrics:{ battingInnings:batting.innings,runs:batting.runs,ballsFaced:batting.balls,battingAverage:batAverage==null?null:Number(batAverage.toFixed(2)),strikeRate:batSR==null?null:Number(batSR.toFixed(2)),bowlingInnings:bowling.innings,wickets:bowling.wickets,runsConceded:bowling.runsConceded,economy:economy==null?null:Number(economy.toFixed(2)),bowlingAverage:bowlAverage==null?null:Number(bowlAverage.toFixed(2)) },
+        explanation:"Bounded score from mapped 2024–2026 IPL aggregates; component scores require innings evidence. Confidence uses player-match appearances."
+      }
     };
   };
   for (const team of normalized) {
@@ -220,7 +242,7 @@ MODE RULES:
 - Assess each squad as it stands. Compare wicketkeeping, batting roles, finishing, batting depth, all-rounders, pace, spin, death bowling, role flexibility, overseas/Indian balance, and depth relative to this format.
 - Sprint has a compact 5-player squad cap: prioritize versatility and coverage across the small squad. Classic has an 11-player squad cap: assess balance across the full 11-player squad. Mini Auction uses the 25-player franchise format and a historical IPL-2026 retention baseline; consider the supplied retained core plus auction purchases, and do not treat historical retention as proof of current availability.\n- For Mini Auction only, use your learned cricket knowledge to contextualize players whose recent IPL/T20I data is sparse (including veterans and players returning from breaks). Weigh the most recent credible form in domestic T20, franchise leagues, other formats, fitness/availability, role and age-related decline or resilience. Do not automatically reject a player for age or inactivity, but clearly distinguish evidence from uncertainty; never invent a recent score, injury, registration or eligibility status.
 - Use the attached recentIplStats data for each player as the primary IPL evidence. It contains player-match records grouped by IPL season (2024, 2025, 2026), with per-season batting and bowling totals and rates calculated from the stored innings. Treat matches as player-match appearances; use the supplied runs, balls, boundaries, wickets, runs conceded, average, strike rate, and economy exactly as supplied. If a player has no_mapped_recent_ipl_records, treat recent IPL database coverage as unavailable for that player. Recent international T20/ODI evidence is a fallback only when recent IPL evidence is too limited. Never invent statistics or claim live research. Unknown data must remain uncertain.
-- Ignore artificial catalogue ratings. Judge players by roles and reliable performance evidence.
+- Ignore artificial catalogue ratings. Use recentPerformanceEvidence as a quantitative anchor, account for confidence and matches, and treat null components as unavailable—not zero. Do not allow unsupported reputation to override mapped evidence.
 - For EVERY franchise, provide numeric categoryScores from 0 to 100 for batting, bowling, balance, depth, and recentForm. Calculate overall score as a weighted composite: batting 25%, bowling 25%, balance 20%, depth 15%, recentForm 15%. Use the same rubric for all teams; category scores must reflect supplied evidence, not reputation. Set evidenceConfidence to high only when recent IPL coverage is strong across the core squad, medium for mixed coverage, and low when important players lack mapped evidence. Keep overall scores consistent with rank (higher-ranked teams must not have lower overall scores). Explain why it earned its exact rank compared with the other teams. Include specific strengths, weaknesses/gaps, and the decisive reason it ranks above/below the nearest team.
 - Return every franchise exactly once, with unique ranks 1..N.
 
@@ -240,7 +262,7 @@ PERFORMANCE EVIDENCE — IPL FIRST, LAST THREE YEARS ONLY (ESSENTIAL):
 - Judge recent IPL consistency, role-specific contribution, batting/bowling effectiveness, fielding where known, and performance under pressure where reliable evidence is available. Do not invent exact runs, wickets, averages, strike rates, economy rates, match counts, injuries, or results. Missing data is unknown, not zero.
 - Use the attached recentIplStats data for each player as the primary evidence. It contains one record per player per match, grouped by IPL season (2024, 2025, 2026), with per-season totals and derived batting/bowling rates calculated from the stored innings. Matches are player-match appearances; batting/bowling innings are counted separately. Use the supplied runs, balls, fours, sixes, dismissals, wickets, runs conceded, bowling balls, average, strike rate, and economy exactly as supplied. Do not invent missing values or treat them as zero. If recentIplStats says no_mapped_recent_ipl_records, say recent IPL database coverage is unavailable for that player and use the existing international fallback rule only when justified. The attached database data, not general model memory, is the source of exact IPL figures.
 
-RANKING METHOD — FOLLOW THIS ORDER:
+PLAYER EVIDENCE ANCHOR: recentPerformanceEvidence is a server-calculated bounded heuristic from 2024–2026 IPL aggregates, not an official rating. Low confidence is under 5 player-match appearances, medium 5–14, high 15+. Use it as a quantitative anchor; role fit/team construction remain separate. Null components mean unavailable. Never invent statistics.\n\nRANKING METHOD — FOLLOW THIS ORDER:
 1. Assess each franchise's submitted starting XI (11 starters) in the exact supplied array order. The array's first 11 players are batting slots 1–11; the battingOrder field and array position are intentional. NEVER rearrange, sort, substitute, or reinterpret the order.
    - If selectionType is "manual" (autoSelected is false), the manager chose the exact order. Respect that order exactly and assess the suitability of each selected player for the actual slot they were assigned. A manager may place any player in any slot, including a bowler at No. 1 or an opener at No. 6. Do not assume the first three players are natural openers or that the later slots contain finishers/bowlers. Explain any role/order mismatch as a tactical strength or risk, but do not correct it.
    - If selectionType is "automatic" (autoSelected is true), SS AUCTION generated the order using the manager-confirmed batting-position classifications. Expect slots 1–3 to be openers (or suitable top-order alternatives if the squad lacks enough openers), slots 4–7 to be middle-order/all-round options, and slots 8–11 to be finishers and bowling options. Evaluate whether the automatic order is balanced, but still do not rearrange it.
@@ -253,7 +275,7 @@ RANKING METHOD — FOLLOW THIS ORDER:
 
 SCORING AND EVIDENCE CONFIDENCE:
 - Return categoryScores (0–100) for batting, bowling, balance, depth, recentForm, using a consistent comparative rubric.
-- Calculate overall score with weights: batting 25%, bowling 25%, balance 20%, depth 15%, recentForm 15%.
+- Calculate overall score with the exact weighted composite: batting 25%, bowling 25%, balance 20%, depth 15%, recentForm 15%. The server will recompute this composite and derive final ranks.
 - evidenceConfidence: high only when mapped recent IPL evidence covers the core squad well; medium for mixed coverage; low when important players have missing/limited evidence. Do not equate confidence with team quality.
 - Overall scores must be consistent with rank: a higher-ranked franchise cannot have a lower overall score.
 
@@ -497,20 +519,37 @@ There must be exactly ${expectedIds.length} ranking objects and ranks must be th
       throw new Error("AI response failed ranking validation after automatic correction");
     }
 
+    // Treat model-provided ranks/scores as suggestions, not authoritative math.
+    // Recompute the weighted composite from the returned category scores and
+    // assign final ranks server-side so the UI cannot display contradictory
+    // ranks or scores when Gemini rounds inconsistently.
+    const scoreWeights = { batting: 0.25, bowling: 0.25, balance: 0.20, depth: 0.15, recentForm: 0.15 };
     const rankings = received
-      .map((item) => ({
-        franchiseId: item.franchiseId,
-        rank: item.rank,
-        score: Number(item.score),
-        categoryScores: Object.fromEntries(["batting", "bowling", "balance", "depth", "recentForm"].map((key) => [key, Math.max(0, Math.min(100, Number(item.categoryScores[key])))])),
-        evidenceConfidence: item.evidenceConfidence,
-        summary: getText(item.summary).slice(0, 1200),
-        strengths: Array.isArray(item.strengths) ? item.strengths.slice(0, 6).map(getText).filter(Boolean) : [],
-        risks: Array.isArray(item.risks) ? item.risks.slice(0, 6).map(getText).filter(Boolean) : [],
-      }))
-      .sort((a, b) => a.rank - b.rank);
+      .map((item) => {
+        const categoryScores = Object.fromEntries(
+          Object.keys(scoreWeights).map((key) => [
+            key,
+            Math.max(0, Math.min(100, Number(item.categoryScores[key])))
+          ])
+        );
+        const composite = Object.keys(scoreWeights).reduce(
+          (total, key) => total + categoryScores[key] * scoreWeights[key], 0
+        );
+        return {
+          franchiseId: item.franchiseId,
+          rank: item.rank, // used only as deterministic tie-breaker
+          score: Number(composite.toFixed(2)),
+          categoryScores,
+          evidenceConfidence: item.evidenceConfidence,
+          summary: getText(item.summary).slice(0, 1200),
+          strengths: Array.isArray(item.strengths) ? item.strengths.slice(0, 6).map(getText).filter(Boolean) : [],
+          risks: Array.isArray(item.risks) ? item.risks.slice(0, 6).map(getText).filter(Boolean) : [],
+        };
+      })
+      .sort((a, b) => b.score - a.score || a.rank - b.rank || a.franchiseId.localeCompare(b.franchiseId))
+      .map((item, index) => ({ ...item, rank: index + 1 }));
 
-    const result = { roomId, rankings, model: activeModel };
+    const result = { roomId, rankings, model: activeModel, scoring: { batting: 0.25, bowling: 0.25, balance: 0.20, depth: 0.15, recentForm: 0.15 } };
     if (res?.status) return res.status(200).json(result);
     return json(200, result);
   } catch (error) {
