@@ -753,99 +753,8 @@ const LandingPage = () => {
               </div>
             </div>
 
-            {/* ─── CREATE TAB ─── */}
-            {activeTab === "new" && (
-              <form
-                key="create-tab"
-                onSubmit={handleFormSubmit}
-                className="space-y-4 sm:space-y-6"
-              >
-                <div>
-                  <div className="mb-2.5 sm:mb-4 ml-1">
-                    <h2 className="text-[11px] sm:text-[13px] font-black uppercase text-gray-400 tracking-wider">
-                      Franchise
-                    </h2>
-                    <p className="text-[9px] sm:text-[11px] text-gray-400 font-bold uppercase tracking-wider mt-0.5">
-                      Choose the team you'll manage.
-                    </p>
-                  </div>
-
-                  <div className="grid grid-cols-5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2 sm:gap-3">
-                    {TEAMS.map((t) => (
-                      <button
-                        key={t.id}
-                        type="button"
-                        onClick={() => setSelectedTeam(t.id)}
-                        aria-label={`Select ${t.name}`}
-                        className={`relative group/team flex flex-col items-center justify-center p-1.5 sm:p-3 rounded-xl sm:rounded-2xl transition-all duration-200 hover:-translate-y-0.5 ${
-                          selectedTeam === t.id
-                            ? "bg-emerald-400/[0.09] border border-emerald-300/35 scale-[1.02] shadow-[0_4px_24px_rgba(16,185,129,0.12)]"
-                            : "bg-[#0d1a2b] border border-white/[0.06] hover:border-white/15 hover:bg-white/[0.04]"
-                        }`}
-                      >
-                        {selectedTeam === t.id && (
-                          <div className="absolute top-1.5 right-1.5 sm:top-2.5 sm:right-2.5 text-white">
-                            <Check
-                              size={10}
-                              className="sm:w-3 sm:h-3"
-                              strokeWidth={3}
-                            />
-                          </div>
-                        )}
-                        <div
-                          className={`w-8 h-8 sm:w-12 sm:h-12 rounded-lg sm:rounded-2xl bg-white/5 p-1 sm:p-1.5 flex items-center justify-center mb-1 sm:mb-2 transition-transform duration-200 ${selectedTeam === t.id ? "scale-105" : "group-hover/team:scale-105"}`}
-                        >
-                          <img
-                            src={t.logo}
-                            alt={`${t.name} Logo`}
-                            className="w-full h-full object-contain filter"
-                          />
-                        </div>
-                        <span
-                          className={`text-[10px] sm:text-xs md:text-[13px] font-black uppercase text-center tracking-wide truncate w-full ${selectedTeam === t.id ? "text-white" : "text-gray-300"}`}
-                        >
-                          {t.id}
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-3 sm:p-4">
-                  <div className="mb-3 ml-1">
-                    <h2 className="text-[11px] sm:text-[13px] font-black uppercase text-gray-300 tracking-wider">
-                      Room visibility
-                    </h2>
-                    <p className="text-[9px] sm:text-[11px] text-gray-500 font-bold mt-1">
-                      Choose who can discover your auction.
-                    </p>
-                  </div>
-                  <div className="grid grid-cols-2 gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setIsPublicRoom(true)}
-                      aria-pressed={isPublicRoom}
-                      className={`rounded-xl border p-3 text-left transition-all ${isPublicRoom
-                        ? "border-emerald-300/40 bg-emerald-400/10"
-                        : "border-white/10 bg-[#0d1a2b] hover:border-white/20"}`}
-                    >
-                      <span className={`block text-[10px] sm:text-xs font-black uppercase ${isPublicRoom ? "text-emerald-300" : "text-gray-300"}`}>🌐 Public</span>
-                      <span className="block mt-1 text-[9px] sm:text-[10px] text-gray-500">Listed for everyone to discover.</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setIsPublicRoom(false)}
-                      aria-pressed={!isPublicRoom}
-                      className={`rounded-xl border p-3 text-left transition-all ${!isPublicRoom
-                        ? "border-amber-300/40 bg-amber-400/10"
-                        : "border-white/10 bg-[#0d1a2b] hover:border-white/20"}`}
-                    >
-                      <span className={`block text-[10px] sm:text-xs font-black uppercase ${!isPublicRoom ? "text-amber-300" : "text-gray-300"}`}>🔒 Private</span>
-                      <span className="block mt-1 text-[9px] sm:text-[10px] text-gray-500">Hidden from discovery; join by room code.</span>
-                    </button>
-                  </div>
-                </div>
-
+            {/* Mode selector moved directly beneath Create / Join / History row */}
+            <div className="mb-5 sm:mb-8">
                 <div>
                   <div className="mb-2.5 sm:mb-4 ml-1">
                     <h2 className="text-[11px] sm:text-[13px] font-black uppercase text-gray-400 tracking-wider">
@@ -981,6 +890,101 @@ const LandingPage = () => {
                       {auctionType === "mini" && <div className="absolute top-2 right-2 text-white"><Check size={10} strokeWidth={3} /></div>}
                       <div className="flex items-center gap-1 sm:gap-2 mb-1"><Trophy size={12} className="text-amber-300" /><span className="text-[8px] sm:text-[10px] font-black uppercase tracking-tight">Mini</span></div>
                       <div className="space-y-0.5 text-[7px] sm:text-[8px] font-bold text-gray-400 uppercase tracking-wide"><div>2027 retention baseline</div><div>₹130 Cr cap · retained salary deducted</div></div>
+                    </button>
+                  </div>
+                </div>
+
+            </div>
+
+            {/* ─── CREATE TAB ─── */}
+            {activeTab === "new" && (
+              <form
+                key="create-tab"
+                onSubmit={handleFormSubmit}
+                className="space-y-4 sm:space-y-6"
+              >
+                <div>
+                  <div className="mb-2.5 sm:mb-4 ml-1">
+                    <h2 className="text-[11px] sm:text-[13px] font-black uppercase text-gray-400 tracking-wider">
+                      Franchise
+                    </h2>
+                    <p className="text-[9px] sm:text-[11px] text-gray-400 font-bold uppercase tracking-wider mt-0.5">
+                      Choose the team you'll manage.
+                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2 sm:gap-3">
+                    {TEAMS.map((t) => (
+                      <button
+                        key={t.id}
+                        type="button"
+                        onClick={() => setSelectedTeam(t.id)}
+                        aria-label={`Select ${t.name}`}
+                        className={`relative group/team flex flex-col items-center justify-center p-1.5 sm:p-3 rounded-xl sm:rounded-2xl transition-all duration-200 hover:-translate-y-0.5 ${
+                          selectedTeam === t.id
+                            ? "bg-emerald-400/[0.09] border border-emerald-300/35 scale-[1.02] shadow-[0_4px_24px_rgba(16,185,129,0.12)]"
+                            : "bg-[#0d1a2b] border border-white/[0.06] hover:border-white/15 hover:bg-white/[0.04]"
+                        }`}
+                      >
+                        {selectedTeam === t.id && (
+                          <div className="absolute top-1.5 right-1.5 sm:top-2.5 sm:right-2.5 text-white">
+                            <Check
+                              size={10}
+                              className="sm:w-3 sm:h-3"
+                              strokeWidth={3}
+                            />
+                          </div>
+                        )}
+                        <div
+                          className={`w-8 h-8 sm:w-12 sm:h-12 rounded-lg sm:rounded-2xl bg-white/5 p-1 sm:p-1.5 flex items-center justify-center mb-1 sm:mb-2 transition-transform duration-200 ${selectedTeam === t.id ? "scale-105" : "group-hover/team:scale-105"}`}
+                        >
+                          <img
+                            src={t.logo}
+                            alt={`${t.name} Logo`}
+                            className="w-full h-full object-contain filter"
+                          />
+                        </div>
+                        <span
+                          className={`text-[10px] sm:text-xs md:text-[13px] font-black uppercase text-center tracking-wide truncate w-full ${selectedTeam === t.id ? "text-white" : "text-gray-300"}`}
+                        >
+                          {t.id}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-3 sm:p-4">
+                  <div className="mb-3 ml-1">
+                    <h2 className="text-[11px] sm:text-[13px] font-black uppercase text-gray-300 tracking-wider">
+                      Room visibility
+                    </h2>
+                    <p className="text-[9px] sm:text-[11px] text-gray-500 font-bold mt-1">
+                      Choose who can discover your auction.
+                    </p>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setIsPublicRoom(true)}
+                      aria-pressed={isPublicRoom}
+                      className={`rounded-xl border p-3 text-left transition-all ${isPublicRoom
+                        ? "border-emerald-300/40 bg-emerald-400/10"
+                        : "border-white/10 bg-[#0d1a2b] hover:border-white/20"}`}
+                    >
+                      <span className={`block text-[10px] sm:text-xs font-black uppercase ${isPublicRoom ? "text-emerald-300" : "text-gray-300"}`}>🌐 Public</span>
+                      <span className="block mt-1 text-[9px] sm:text-[10px] text-gray-500">Listed for everyone to discover.</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setIsPublicRoom(false)}
+                      aria-pressed={!isPublicRoom}
+                      className={`rounded-xl border p-3 text-left transition-all ${!isPublicRoom
+                        ? "border-amber-300/40 bg-amber-400/10"
+                        : "border-white/10 bg-[#0d1a2b] hover:border-white/20"}`}
+                    >
+                      <span className={`block text-[10px] sm:text-xs font-black uppercase ${!isPublicRoom ? "text-amber-300" : "text-gray-300"}`}>🔒 Private</span>
+                      <span className="block mt-1 text-[9px] sm:text-[10px] text-gray-500">Hidden from discovery; join by room code.</span>
                     </button>
                   </div>
                 </div>
