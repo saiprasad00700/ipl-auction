@@ -221,11 +221,11 @@ MODE RULES:
 - Sprint has a compact 5-player squad cap: prioritize versatility and coverage across the small squad. Classic has an 11-player squad cap: assess balance across the full 11-player squad. Mini Auction uses the 25-player franchise format and a historical IPL-2026 retention baseline; consider the supplied retained core plus auction purchases, and do not treat historical retention as proof of current availability.\n- For Mini Auction only, use your learned cricket knowledge to contextualize players whose recent IPL/T20I data is sparse (including veterans and players returning from breaks). Weigh the most recent credible form in domestic T20, franchise leagues, other formats, fitness/availability, role and age-related decline or resilience. Do not automatically reject a player for age or inactivity, but clearly distinguish evidence from uncertainty; never invent a recent score, injury, registration or eligibility status.
 - Use the attached recentIplStats data for each player as the primary IPL evidence. It contains player-match records grouped by IPL season (2024, 2025, 2026), with per-season batting and bowling totals and rates calculated from the stored innings. Treat matches as player-match appearances; use the supplied runs, balls, boundaries, wickets, runs conceded, average, strike rate, and economy exactly as supplied. If a player has no_mapped_recent_ipl_records, treat recent IPL database coverage as unavailable for that player. Recent international T20/ODI evidence is a fallback only when recent IPL evidence is too limited. Never invent statistics or claim live research. Unknown data must remain uncertain.
 - Ignore artificial catalogue ratings. Judge players by roles and reliable performance evidence.
-- For EVERY franchise, explain why it earned its exact rank compared with the other teams. Include specific strengths, weaknesses/gaps, and the decisive reason it ranks above/below the nearest team.
+- For EVERY franchise, provide numeric categoryScores from 0 to 100 for batting, bowling, balance, depth, and recentForm. Calculate overall score as a weighted composite: batting 25%, bowling 25%, balance 20%, depth 15%, recentForm 15%. Use the same rubric for all teams; category scores must reflect supplied evidence, not reputation. Set evidenceConfidence to high only when recent IPL coverage is strong across the core squad, medium for mixed coverage, and low when important players lack mapped evidence. Keep overall scores consistent with rank (higher-ranked teams must not have lower overall scores). Explain why it earned its exact rank compared with the other teams. Include specific strengths, weaknesses/gaps, and the decisive reason it ranks above/below the nearest team.
 - Return every franchise exactly once, with unique ranks 1..N.
 
 Return ONLY valid JSON:
-{"rankings":[{"franchiseId":"...","rank":1,"score":87,"summary":"Specific comparison-based explanation including strengths, weaknesses and decisive reason.","strengths":["..."],"risks":["..."]}]}
+{"rankings":[{"franchiseId":"...","rank":1,"score":87,"categoryScores":{"batting":88,"bowling":82,"balance":85,"depth":79,"recentForm":84},"evidenceConfidence":"medium","summary":"Specific comparison-based explanation including strengths, weaknesses and decisive reason.","strengths":["..."],"risks":["..."]}]}
 
 Auction room: ${roomId}
 Franchises:
@@ -251,6 +251,12 @@ RANKING METHOD — FOLLOW THIS ORDER:
 5. ONLY when two or more starting XIs are equally strong or almost equally strong, compare their backup players and then the overall squad. Assess backup quality by role, bench depth, replacements for weaknesses, injury/rotation cover, and whether the squad can maintain balance if a starter underperforms. Use the full squad as a tie-breaker, not as a reason to overlook a clearly stronger starting XI.
 6. Produce a unique, defensible ranking for every franchise. Do not force artificial differences based on reputation when the teams are genuinely close; use the backup/squad tie-break process and explain the decisive factor. Do not invent player statistics.
 
+SCORING AND EVIDENCE CONFIDENCE:
+- Return categoryScores (0–100) for batting, bowling, balance, depth, recentForm, using a consistent comparative rubric.
+- Calculate overall score with weights: batting 25%, bowling 25%, balance 20%, depth 15%, recentForm 15%.
+- evidenceConfidence: high only when mapped recent IPL evidence covers the core squad well; medium for mixed coverage; low when important players have missing/limited evidence. Do not equate confidence with team quality.
+- Overall scores must be consistent with rank: a higher-ranked franchise cannot have a lower overall score.
+
 EXPLANATION REQUIRED FOR EVERY FRANCHISE:
 - Give a concise, franchise-specific overview explaining why it received that exact rank relative to the other teams.
 - Include its main strengths, main weaknesses/risks, and the most important reason it ranks above the next team or below the team immediately above it.
@@ -258,7 +264,7 @@ EXPLANATION REQUIRED FOR EVERY FRANCHISE:
 - Be specific to the players and roles in the supplied squad. Avoid generic praise, repetitive summaries, and unsupported statistical claims.
 
 Return ONLY valid JSON in this exact shape:
-{"rankings":[{"franchiseId":"...","rank":1,"score":87,"summary":"Concise explanation of why this team earned this rank, including its key strength, weakness, and decisive comparison.","strengths":["..."],"risks":["..."]}]}
+{"rankings":[{"franchiseId":"...","rank":1,"score":87,"categoryScores":{"batting":88,"bowling":82,"balance":85,"depth":79,"recentForm":84},"evidenceConfidence":"medium","summary":"Concise explanation of why this team earned this rank, including its key strength, weakness, and decisive comparison.","strengths":["..."],"risks":["..."]}]}
 Every input franchiseId must appear exactly once. Ranks must be a permutation of 1..N with no ties. Keep summaries concise but meaningful; strengths and risks must be specific to the supplied franchise squad.
 
 Auction room: ${roomId}
@@ -300,11 +306,17 @@ ${JSON.stringify(normalized)}`;
                             franchiseId: { type: "STRING" },
                             rank: { type: "INTEGER" },
                             score: { type: "NUMBER" },
+                            categoryScores: {
+                              type: "OBJECT", properties: {
+                                batting: { type: "NUMBER" }, bowling: { type: "NUMBER" }, balance: { type: "NUMBER" }, depth: { type: "NUMBER" }, recentForm: { type: "NUMBER" }
+                              }, required: ["batting", "bowling", "balance", "depth", "recentForm"]
+                            },
+                            evidenceConfidence: { type: "STRING", enum: ["high", "medium", "low"] },
                             summary: { type: "STRING" },
                             strengths: { type: "ARRAY", items: { type: "STRING" } },
                             risks: { type: "ARRAY", items: { type: "STRING" } },
                           },
-                          required: ["franchiseId", "rank", "score", "summary", "strengths", "risks"],
+                          required: ["franchiseId", "rank", "score", "categoryScores", "evidenceConfidence", "summary", "strengths", "risks"],
                         },
                       },
                     },
@@ -385,7 +397,11 @@ ${JSON.stringify(normalized)}`;
       const validRanks = rows.every((item) =>
         Number.isInteger(item.rank) && item.rank >= 1 && item.rank <= expectedIds.length
       ) && new Set(rows.map((item) => item.rank)).size === expectedIds.length;
-      return { rows, valid: validIds && validRanks };
+      const validScores = rows.every((item) => Number.isFinite(Number(item.score)) && Number(item.score) >= 0 && Number(item.score) <= 100 &&
+        item.categoryScores && ["batting", "bowling", "balance", "depth", "recentForm"].every((key) => Number.isFinite(Number(item.categoryScores[key])) && Number(item.categoryScores[key]) >= 0 && Number(item.categoryScores[key]) <= 100) &&
+        ["high", "medium", "low"].includes(item.evidenceConfidence));
+      const scoreOrderConsistent = rows.slice().sort((a,b)=>a.rank-b.rank).every((item,index,ordered)=> index===0 || Number(ordered[index-1].score) >= Number(item.score));
+      return { rows, valid: validIds && validRanks && validScores && scoreOrderConsistent };
     };
 
     let validation = validateRankings(parsed.rankings);
@@ -431,11 +447,17 @@ There must be exactly ${expectedIds.length} ranking objects and ranks must be th
                         franchiseId: { type: "STRING" },
                         rank: { type: "INTEGER" },
                         score: { type: "NUMBER" },
+                            categoryScores: {
+                              type: "OBJECT", properties: {
+                                batting: { type: "NUMBER" }, bowling: { type: "NUMBER" }, balance: { type: "NUMBER" }, depth: { type: "NUMBER" }, recentForm: { type: "NUMBER" }
+                              }, required: ["batting", "bowling", "balance", "depth", "recentForm"]
+                            },
+                            evidenceConfidence: { type: "STRING", enum: ["high", "medium", "low"] },
                         summary: { type: "STRING" },
                         strengths: { type: "ARRAY", items: { type: "STRING" } },
                         risks: { type: "ARRAY", items: { type: "STRING" } },
                       },
-                      required: ["franchiseId", "rank", "score", "summary", "strengths", "risks"],
+                      required: ["franchiseId", "rank", "score", "categoryScores", "evidenceConfidence", "summary", "strengths", "risks"],
                     },
                   },
                 },
@@ -479,7 +501,9 @@ There must be exactly ${expectedIds.length} ranking objects and ranks must be th
       .map((item) => ({
         franchiseId: item.franchiseId,
         rank: item.rank,
-        score: Number.isFinite(Number(item.score)) ? Math.max(0, Math.min(100, Number(item.score))) : null,
+        score: Number(item.score),
+        categoryScores: Object.fromEntries(["batting", "bowling", "balance", "depth", "recentForm"].map((key) => [key, Math.max(0, Math.min(100, Number(item.categoryScores[key])))])),
+        evidenceConfidence: item.evidenceConfidence,
         summary: getText(item.summary).slice(0, 1200),
         strengths: Array.isArray(item.strengths) ? item.strengths.slice(0, 6).map(getText).filter(Boolean) : [],
         risks: Array.isArray(item.risks) ? item.risks.slice(0, 6).map(getText).filter(Boolean) : [],
