@@ -764,11 +764,21 @@ useEffect(() => {
       const soldIds = new Set();
       const soldWithBids = {};
       roomTeams.forEach(t => {
-         (t.squad || []).forEach(p => {
-            soldIds.add(p.id);
-            soldWithBids[p.id] = { bid: p.bid, teamId: t.teamId };
+         (t.squad || []).forEach(entry => {
+            const playerId = typeof entry === 'string' ? entry : entry?.id;
+            if (!playerId) return;
+            soldIds.add(playerId);
+            soldWithBids[playerId] = { bid: typeof entry === 'object' ? entry.bid : 0, teamId: t.teamId };
          });
       });
+      // RTDB live state can become sold before squad listeners finish syncing.
+      if (displayAuctionState?.status === 'sold' && displayAuctionState?.playerId) {
+         soldIds.add(displayAuctionState.playerId);
+         soldWithBids[displayAuctionState.playerId] = {
+            bid: displayAuctionState.currentBid || 0,
+            teamId: displayAuctionState.highBidderTeamId || ''
+         };
+      }
 
       const playerOrder = currentAuction?.playerOrder || Array.from({ length: pool.length }, (_, i) => i);
       const currentPlayerId = displayAuctionState?.playerId;
@@ -2624,7 +2634,7 @@ useEffect(() => {
 
 const SoldCard = ({ msg, players = IPL_PLAYERS }) => {
    const cardRef = useRef(null);
-   const player = players.find(p => p.id === msg.metadata.playerId);
+   const player = players.find(p => p.id === msg.metadata.playerId);\n   const playerName = msg.metadata.playerName || player?.name;\n   const playerImage = msg.metadata.playerImage || player?.image;\n   const playerRole = msg.metadata.playerRole || player?.role;\n   const playerCountry = msg.metadata.playerCountry || player?.country;
    const team = TEAMS.find(t => t.id === msg.metadata.teamId);
    const slogan = TEAM_SLOGANS[msg.metadata.teamId] || { slogan: 'IPL 2025!', hashtag: '#IPL' };
 
@@ -2638,7 +2648,7 @@ const SoldCard = ({ msg, players = IPL_PLAYERS }) => {
             imagePlaceholder: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII='
          });
          const link = document.createElement('a');
-         link.download = `${player.name}_Sold.png`;
+         link.download = `${playerName || 'Player'}_Sold.png`;
          link.href = dataUrl;
          link.click();
       } catch (err) {
@@ -2668,18 +2678,18 @@ const SoldCard = ({ msg, players = IPL_PLAYERS }) => {
                   <div className="relative w-28 h-28 sm:w-40 sm:h-40 group">
                      <div className={`absolute inset-0 rounded-full blur-3xl opacity-30 ${team?.color}`} />
                      <img
-                        src={player?.image}
+                        src={playerImage}
                         className="relative w-full h-full object-contain z-10 drop-shadow-[0_0_20px_rgba(0,0,0,0.5)]"
-                        alt={player?.name || 'Sold Player'}
+                        alt={playerName || 'Sold Player'}
                         onError={(e) => {
                            e.target.onerror = null;
-                           e.target.src = 'https://api.dicebear.com/7.x/initials/svg?seed=' + encodeURIComponent(player?.name || 'Player');
+                           e.target.src = 'https://api.dicebear.com/7.x/initials/svg?seed=' + encodeURIComponent(playerName || 'Player');
                         }}
                      />
                   </div>
                   <div className="text-center mt-2 sm:mt-4">
-                     <h2 className="text-xl sm:text-2xl font-black uppercase tracking-tight text-white leading-tight">{player?.name}</h2>
-                     <p className="text-[9px] sm:text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] sm:tracking-[0.3em]">{player?.role} • {player?.country}</p>
+                     <h2 className="text-xl sm:text-2xl font-black uppercase tracking-tight text-white leading-tight">{playerName}</h2>
+                     <p className="text-[9px] sm:text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] sm:tracking-[0.3em]">{playerRole} • {playerCountry}</p>
                   </div>
                </div>
 
