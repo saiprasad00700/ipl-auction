@@ -1,0 +1,4 @@
+{
+  "_comment": "Copy to a private local JSON file and map Cricsheet aliases to exact IPL_PLAYERS IDs (p_...). Never guess ambiguous initials.",
+  "Full Cricsheet name": "p_123"
+}
