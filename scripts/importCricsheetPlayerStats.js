@@ -50,6 +50,7 @@ for (const file of files) {
   for (const inning of match.innings) {
     const batting = new Map();
     for (const over of inning.overs || []) {
+      const overBowlerRuns = new Map();
       for (const delivery of over.deliveries || []) {
         const batter=delivery.batter, bowler=delivery.bowler;
         if (batter) {
@@ -69,7 +70,9 @@ for (const file of files) {
           if (p) {
             p._bowl=p._bowl||{balls:0,runs:0,wickets:0,maidens:0};
             const ex=delivery.extras||{};
-            p._bowl.runs += sum(delivery.runs,"total") - sum(ex,"byes") - sum(ex,"legbyes") - sum(ex,"penalty");
+            const chargedRuns = sum(delivery.runs,"total") - sum(ex,"byes") - sum(ex,"legbyes") - sum(ex,"penalty");
+            p._bowl.runs += chargedRuns;
+            overBowlerRuns.set(bowler, (overBowlerRuns.get(bowler) || 0) + chargedRuns);
             if (!ex.wides && !ex.noballs) p._bowl.balls++;
             for (const w of delivery.wickets||[]) if (!dismissedKindsExcluded.has(String(w.kind).toLowerCase())) p._bowl.wickets++;
           }
@@ -79,6 +82,7 @@ for (const file of files) {
           if (p) { const b=batting.get(w.player_out); if (b) b.dismissal=w.kind || "out"; }
         }
       }
+      for (const [name, conceded] of overBowlerRuns) if (conceded === 0) { const p=get(name); if (p?._bowl) p._bowl.maidens++; }
     }
     for (const [name,b] of batting) {
       const p=get(name); if(p) { p.batting_innings.push({...b,balls_faced:b.balls}); delete p._bat; }
