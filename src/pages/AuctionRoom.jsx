@@ -1560,6 +1560,7 @@ useEffect(() => {
                            <div className="mx-auto mb-4 h-16 w-16 rounded-2xl bg-amber-400/10 border border-amber-400/20 flex items-center justify-center text-amber-300"><Pause size={30} /></div>
                            <h2 className="text-2xl sm:text-3xl font-black uppercase tracking-wider text-amber-300">Auction Paused</h2>
                            <p className="mt-3 text-sm text-gray-300">The room creator has paused the auction. Please wait until the auction resumes.</p>
+                           <button onClick={() => { setActiveOverlayTab('upcoming'); setShowPlayersOverlay(true); }} className="mt-5 w-full rounded-xl border border-emerald-400/30 bg-emerald-400/10 hover:bg-emerald-400/20 text-emerald-300 font-black uppercase tracking-widest py-3 transition-colors"><List size={16} className="inline mr-2" /> Browse Upcoming Players</button>
                            {isAdmin ? (
                               <div className="mt-6 space-y-3">
                                  <p className="text-xs font-bold uppercase tracking-widest text-gray-400">Resume requests from members</p>
