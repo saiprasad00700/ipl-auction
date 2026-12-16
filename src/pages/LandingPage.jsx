@@ -710,26 +710,7 @@ const LandingPage = () => {
                   History
                 </button>
 
-                <div className="flex basis-full sm:basis-auto w-full sm:w-auto flex-col justify-center gap-1.5 px-4 py-2 sm:px-2 sm:py-0 sm:self-center sm:ml-2 sm:pl-3 sm:border-l sm:border-white/10 rounded-xl sm:rounded-none border border-white/10 sm:border-0 bg-white/[0.025] sm:bg-transparent">
-                  <span className="text-[8px] sm:text-[9px] font-black uppercase tracking-widest text-gray-400 whitespace-nowrap">
-                    Auction Server
-                  </span>
-                  <div className="grid w-full grid-cols-2 sm:inline-flex sm:w-auto items-center rounded-lg border border-white/10 bg-black/30 p-1" role="group" aria-label="Select auction server">
-                    {[{ id: "1", label: "SERVER 1" }, { id: "2", label: "SERVER 2" }, { id: "3", label: "SERVER 3" }].map(({ id, label }) => (
-                      <button
-                        key={id}
-                        type="button"
-                        onClick={() => setSelectedServer(id)}
-                        aria-pressed={selectedServer === id}
-                        className={`min-h-10 sm:min-h-0 rounded-md px-3 py-2 sm:px-2.5 sm:py-1.5 text-[10px] sm:text-[9px] font-black uppercase tracking-wide transition-all whitespace-nowrap ${selectedServer === id
-                          ? "border border-white/20 bg-white/10 text-white shadow-inner"
-                          : "border border-transparent text-gray-400 hover:text-white hover:bg-white/5"}`}
-                      >
-                        {label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
+                {/* Temporarily hidden until the server selector is re-enabled on January 1. */}
               </div>
 
               {/* User Profile and Logout */}
@@ -989,12 +970,7 @@ const LandingPage = () => {
                   </div>
                 </div>
 
-                <div className="flex items-center justify-center gap-2 rounded-xl border border-cyan-400/20 bg-cyan-400/[0.06] px-3 py-2.5 text-center">
-                  <Wifi size={13} className="shrink-0 text-cyan-300" />
-                  <p className="text-[8px] sm:text-[9px] font-black uppercase tracking-wider text-cyan-200">
-                    SELECT SERVER · If one server is full, switch to the other server
-                  </p>
-                </div>
+
 
                 <div className="pt-1 sm:pt-2">
                   <button
