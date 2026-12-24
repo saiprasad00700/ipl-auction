@@ -3035,6 +3035,7 @@ const markMessageSeen = useCallback(async (roomId, messageId, userId, seenBy) =>
     joinAuction,
     placeBid,
     updatePlayerTeam,
+    updatePlayerName,
     updateRoomSettings,
     startAuction,
     endPlayerAuction,
