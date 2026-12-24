@@ -18,6 +18,7 @@ const AuthContext = createContext({
   loading: true,
   loginWithGoogle: async () => { },
   loginAsGuest: async () => { },
+  updateDisplayName: async () => { },
   logout: async () => { }
 });
 
@@ -100,6 +101,8 @@ export const AuthProvider = ({ children }) => {
     return result.user;
   };
 
+  const updateDisplayName = async (displayName) => { const cleanName = String(displayName || '').trim().replace(/\s+/g, ' ').slice(0, 32); if (!user || !cleanName) throw new Error('Enter a valid name (1–32 characters).'); await updateProfile(user, { displayName: cleanName }); setUser(user); return cleanName; };
+
   const logout = () => signOut(auth);
 
   const value = {
@@ -107,6 +110,7 @@ export const AuthProvider = ({ children }) => {
     loading,
     loginWithGoogle,
     loginAsGuest,
+    updateDisplayName,
     logout
   };
 
