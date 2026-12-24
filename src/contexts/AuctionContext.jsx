@@ -1810,6 +1810,7 @@ export const AuctionProvider = ({ children }) => {
       clearInterval(watchdog);
       unsubConnected();
       unsubPresence();
+      if (unsubDisplayNames) unsubDisplayNames();
       unsubAuction();
       unsubLive();
       unsubTeams();
