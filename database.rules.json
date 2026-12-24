@@ -82,7 +82,7 @@
         "displayNames": {
           "$uid": {
             ".read": "auth != null",
-            ".write": "auth != null && auth.uid == $uid && root.child('auctions').child($roomId).child('room').child('status').val() == 'waiting'",
+            ".write": "auth != null && root.child('auctions').child($roomId).child('room').child('status').val() == 'waiting' && (auth.uid == $uid || (auth.uid == root.child('auctions').child($roomId).child('room').child('hostId').val() && !data.exists()))",
             ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 32"
           }
         },
