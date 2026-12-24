@@ -310,14 +310,14 @@ ${JSON.stringify(normalized)}`;
     let lastDetail = "";
     for (const model of models) {
       activeModel = model;
-      for (let attempt = 0; attempt < 1; attempt += 1) {
+      for (let attempt = 0; attempt < 2; attempt += 1) {
         try {
           response = await fetch(
             "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent?key=" + encodeURIComponent(apiKey),
             {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              signal: AbortSignal.timeout(Math.max(1_000, Math.min(18_000, remainingRequestMs()))),
+              signal: AbortSignal.timeout(Math.max(1_000, Math.min(10_000, remainingRequestMs()))),
               body: JSON.stringify({
                 contents: [{ role: "user", parts: [{ text: prompt }] }],
                 generationConfig: {
@@ -357,19 +357,23 @@ ${JSON.stringify(normalized)}`;
             },
           );
         } catch (error) {
-          lastDetail = getText(error?.message);
-          if (attempt < 0) {
-            await new Promise((resolve) => setTimeout(resolve, 400 * (attempt + 1)));
+          lastDetail = getText(error?.message) || String(error);
+          console.warn("[Gemini] Request attempt failed before an HTTP response", {
+            model, attempt: attempt + 1, detail: lastDetail.slice(0, 500),
+            remainingMs: remainingRequestMs()
+          });
+          response = null;
+          if (attempt < 1 && remainingRequestMs() > 2_000) {
+            await new Promise((resolve) => setTimeout(resolve, 350 * (attempt + 1)));
             continue;
           }
-          response = null;
           break;
         }
         if (response.ok) break;
         lastDetail = await response.text();
         if (![429, 500, 502, 503, 504].includes(response.status)) break;
-        if (attempt < 2) {
-          await new Promise((resolve) => setTimeout(resolve, 400 * (attempt + 1)));
+        if (attempt < 1 && remainingRequestMs() > 2_000) {
+          await new Promise((resolve) => setTimeout(resolve, 350 * (attempt + 1)));
           continue;
         }
       }
@@ -378,6 +382,11 @@ ${JSON.stringify(normalized)}`;
       if (response && ![429, 500, 502, 503, 504, 404].includes(response.status)) break;
     }
     if (!response) {
+      console.error("[Gemini] All model attempts failed without an HTTP response", {
+        model: activeModel,
+        detail: lastDetail.slice(0, 800),
+        remainingMs: remainingRequestMs()
+      });
       throw new Error("Gemini is temporarily unavailable. Please retry the analysis in a moment.");
     }
 
