@@ -101,7 +101,7 @@ export const AuthProvider = ({ children }) => {
     return result.user;
   };
 
-  const updateDisplayName = async (displayName) => { const cleanName = String(displayName || '').trim().replace(/\s+/g, ' ').slice(0, 32); if (!user || !cleanName) throw new Error('Enter a valid name (1–32 characters).'); await updateProfile(user, { displayName: cleanName }); setUser(user); return cleanName; };
+  const updateDisplayName = async (displayName) => { const cleanName = String(displayName || '').trim().replace(/\s+/g, ' ').slice(0, 32); if (!user || !cleanName) throw new Error('Enter a valid name (1–32 characters).'); await updateProfile(user, { displayName: cleanName }); setUser(Object.assign(Object.create(Object.getPrototypeOf(user)), user)); return cleanName; };
 
   const logout = () => signOut(auth);
 
