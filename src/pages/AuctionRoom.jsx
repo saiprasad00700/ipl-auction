@@ -582,7 +582,12 @@ useEffect(() => {
    const currentPlayer = useMemo(() => {
       const activeId = displayAuctionState?.playerId;
       if (activeId == null) return null;
-      return auctionPlayers.find((p) => String(p.id) === String(activeId)) || null;
+      const id = String(activeId);
+      // Resolve transient live-state references by stable ID across both catalogues.
+      return auctionPlayers.find((p) => p && String(p.id) === id)
+         || IPL_PLAYERS.find((p) => p && String(p.id) === id)
+         || MINI_AUCTION_PLAYERS.find((p) => p && String(p.id) === id)
+         || null;
    }, [auctionPlayers, displayAuctionState?.playerId]);
 
    const [isTtsEnabled, setIsTtsEnabled] = useState(true);
@@ -789,16 +794,22 @@ useEffect(() => {
          };
       }
 
-      const playerOrder = currentAuction?.playerOrder || Array.from({ length: pool.length }, (_, i) => i);
-      const currentPlayerId = displayAuctionState?.playerId;
-      const currentPlayerIndexInOrder = playerOrder.indexOf(pool.findIndex(p => p.id === currentPlayerId));
+      // playerOrder is stored as IPL_PLAYERS indices. Resolve each index to a stable
+      // player ID, then into this room's catalogue (mini may have a different order).
+      const playerOrder = currentAuction?.playerOrder || Array.from({ length: IPL_PLAYERS.length }, (_, i) => i);
+      const orderedPlayerIds = playerOrder.map((idx) => IPL_PLAYERS[idx]?.id).filter(Boolean);
+      const currentPlayerId = String(displayAuctionState?.playerId ?? '');
+      const currentPlayerIndexInOrder = orderedPlayerIds.findIndex((playerId) => String(playerId) === currentPlayerId);
 
       const upcoming = [];
       const sold = [];
       const unsold = [];
 
       playerOrder.forEach((idx, i) => {
-         const p = pool[idx];
+         const orderedPlayerId = IPL_PLAYERS[idx]?.id;
+         const p = orderedPlayerId == null
+            ? null
+            : pool.find((candidate) => candidate && String(candidate.id) === String(orderedPlayerId));
          if (!p) return;
          if (soldIds.has(p.id)) {
             sold.push({ ...p, ...soldWithBids[p.id] });
@@ -821,11 +832,12 @@ useEffect(() => {
          players = [...playerCategories.sold].sort((a, b) => b.bid - a.bid);
       }
 
-      return players.filter(p =>
-         p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-         p.role.toLowerCase().includes(searchQuery.toLowerCase()) ||
-         (p.set || '').toLowerCase().includes(searchQuery.toLowerCase())
-      );
+      return players.filter((p) => p && typeof p.name === 'string' && typeof p.role === 'string')
+         .filter((p) =>
+            p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+            p.role.toLowerCase().includes(searchQuery.toLowerCase()) ||
+            (p.set || '').toLowerCase().includes(searchQuery.toLowerCase())
+         );
    }, [activeOverlayTab, playerCategories, searchQuery]);
 
    const groupedUpcomingPlayers = useMemo(() => {
@@ -1694,6 +1706,17 @@ useEffect(() => {
                               <p className="text-sm font-black uppercase tracking-widest text-white">Moving to next player…</p>
                               <p className="mt-2 text-xs text-gray-400">The announcement has closed. The auction is syncing the next lot.</p>
                            </motion.div>
+                        ) : !currentPlayer ? (
+                           <motion.div
+                              key="player-sync"
+                              initial={{ opacity: 0 }}
+                              animate={{ opacity: 1 }}
+                              className="w-full max-w-md mx-auto rounded-2xl border border-amber-400/20 bg-amber-400/[0.04] p-8 text-center"
+                           >
+                              <div className="mx-auto mb-3 h-8 w-8 animate-spin rounded-full border-2 border-white/20 border-t-amber-300" />
+                              <p className="text-sm font-black uppercase tracking-widest text-amber-200">Syncing player details…</p>
+                              <p className="mt-2 text-xs text-gray-400">The auction is still running. Waiting for the current player record to arrive.</p>
+                           </motion.div>
                         ) : (
                            <motion.div key="player-card" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="w-full flex-col gap-4 md:gap-6 flex">
                               <div className="bg-[radial-gradient(ellipse_at_top_right,_rgba(16,185,129,0.12),_transparent_42%),linear-gradient(155deg,#101f2b_0%,#09111d_55%,#060a12_100%)] border border-emerald-300/15 rounded-[2rem] overflow-hidden shadow-[0_24px_80px_rgba(0,0,0,0.55)] relative min-h-[400px] ring-1 ring-white/[0.03]">
@@ -1702,19 +1725,19 @@ useEffect(() => {
                                  </div>
                                  <div className="p-4 sm:p-6 md:p-10 flex flex-col md:flex-row items-center gap-4 sm:gap-6 md:gap-10">
                                     <div className="w-32 h-32 sm:w-40 sm:h-40 md:w-60 md:h-80 bg-[radial-gradient(ellipse_at_top,_rgba(52,211,153,0.22),_transparent_70%),linear-gradient(180deg,rgba(255,255,255,0.08),rgba(255,255,255,0.015))] rounded-2xl md:rounded-[2rem] overflow-hidden border border-emerald-200/25 relative z-10 shadow-[0_16px_48px_rgba(16,185,129,0.10)] group hover:scale-[1.02] transition-transform duration-500 shrink-0">
-                                       <img src={currentPlayer.image} alt={currentPlayer.name} decoding="async" className="w-full h-full object-cover" />
+                                       <img src={currentPlayer?.image} alt={currentPlayer?.name || 'Player'} decoding="async" className="w-full h-full object-cover" />
                                     </div>
                                     <div className="flex-1 flex flex-col gap-4 md:gap-6 w-full text-center md:text-left">
                                        <div>
                                           <div className="flex flex-wrap items-center justify-center md:justify-start gap-2 mb-2 md:mb-4">
-                                             <span className="bg-blue-500/10 border border-blue-500/20 text-blue-400 text-[8px] md:text-[9px] font-black px-2.5 py-1 rounded-full uppercase tracking-widest">{currentPlayer.role}</span>
-                                             <span className="bg-purple-500/10 border border-purple-500/20 text-purple-400 text-[8px] md:text-[9px] font-black px-2.5 py-1 rounded-full uppercase tracking-widest">{currentPlayer.type}</span>
+                                             <span className="bg-blue-500/10 border border-blue-500/20 text-blue-400 text-[8px] md:text-[9px] font-black px-2.5 py-1 rounded-full uppercase tracking-widest">{currentPlayer?.role || 'Player'}</span>
+                                             <span className="bg-purple-500/10 border border-purple-500/20 text-purple-400 text-[8px] md:text-[9px] font-black px-2.5 py-1 rounded-full uppercase tracking-widest">{currentPlayer?.type || 'Unknown'}</span>
                                           </div>
-                                          <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-black tracking-tight text-white leading-none">{currentPlayer.name}</h2>
+                                          <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-black tracking-tight text-white leading-none">{currentPlayer?.name || 'Player'}</h2>
                                        </div>
                                        {/* Dynamic Role-aware stats grid */}
                                         {(() => {
-                                           const s = currentPlayer.stats || {};
+                                           const s = currentPlayer?.stats || {};
                                            const entries = Object.entries(s).slice(0, 4); // display up to 4 stats
                                            const colsCount = Math.max(2, Math.min(entries.length, 4));
                                            const colClass = {
