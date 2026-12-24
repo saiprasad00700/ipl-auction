@@ -391,6 +391,25 @@ export const AuctionProvider = ({ children }) => {
       error.code = 'MINIMUM_MEMBERS_REQUIRED';
       throw error;
     }
+
+    // Every participant (including the host and bots) must claim a franchise
+    // before the host can start. Validate against the fresh RTDB roster so a
+    // stale lobby screen cannot bypass this requirement.
+    const participantsWithoutFranchise = [...uniqueParticipants.values()]
+      .filter((player) => !String(player?.team || '').trim())
+      .map((player) => String(player?.name || player?.displayName || 'A participant').trim());
+    if (participantsWithoutFranchise.length > 0) {
+      const names = participantsWithoutFranchise.length === 1
+        ? participantsWithoutFranchise[0]
+        : participantsWithoutFranchise.length === 2
+          ? participantsWithoutFranchise.join(' and ')
+          : `${participantsWithoutFranchise.slice(0, -1).join(', ')} and ${participantsWithoutFranchise.at(-1)}`;
+      const error = new Error(`${names} ${participantsWithoutFranchise.length === 1 ? "hasn't" : "haven't"} selected a franchise yet.`);
+      error.code = 'FRANCHISE_SELECTION_REQUIRED';
+      error.missingParticipants = participantsWithoutFranchise;
+      throw error;
+    }
+
     const auctionType = roomData.auctionType || 'mega';
 
     // Calculate target players
