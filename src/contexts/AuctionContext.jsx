@@ -1502,6 +1502,7 @@ export const AuctionProvider = ({ children }) => {
     let currentRtdbData = null;
     let currentPresences = {};
     let currentDisplayNames = {};
+    const seededDisplayNameIds = new Set();
     let unsubConnected = null;
     let unsubPresence = null;
     let unsubDisplayNames = null;
@@ -1578,6 +1579,19 @@ export const AuctionProvider = ({ children }) => {
 
     const checkAndSet = () => {
       if (currentRoomData) {
+        // The host seeds legacy participants' names once. Rules permit this only
+        // for missing entries; after creation, only that UID can edit its name.
+        if (currentRoomData.status === 'waiting' && currentRoomData.hostId === userId) {
+          const roster = Array.isArray(currentRoomData.players) ? currentRoomData.players : Object.values(currentRoomData.players || {});
+          roster.filter(Boolean).forEach((participant) => {
+            const participantId = String(participant.id || participant.userId || '');
+            if (!participantId || currentDisplayNames[participantId] || seededDisplayNameIds.has(participantId)) return;
+            seededDisplayNameIds.add(participantId);
+            const legacyName = String(participant.name || 'Manager').trim().slice(0, 32) || 'Manager';
+            set(ref(roomDatabase, `auctions/${auctionId}/displayNames/${participantId}`), legacyName)
+              .catch(() => seededDisplayNameIds.delete(participantId));
+          });
+        }
         // Map presence data to players array
         const playersWithPresence = (currentRoomData.players || []).map(p => ({
           ...p,
