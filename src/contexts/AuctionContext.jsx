@@ -2545,7 +2545,7 @@ const markMessageSeen = useCallback(async (roomId, messageId, userId, seenBy) =>
       });
       // Start the 48-hour history retention clock only after final rankings are saved.
       try {
-        await set(ref(rtdb, `completedRoomHistory/${roomId}/completedAt`), completedAt);
+        await set(ref(getRoomDatabase(roomId), `completedRoomHistory/${roomId}/completedAt`), completedAt);
       } catch (historyIndexError) {
         console.warn('Could not schedule completed history expiry:', historyIndexError?.message || historyIndexError);
       }
