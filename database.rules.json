@@ -79,6 +79,13 @@
         */
         ".write": "auth != null && data.child('hostId').val() == auth.uid",
 
+        "displayNames": {
+          "$uid": {
+            ".read": "auth != null",
+            ".write": "auth != null && auth.uid == $uid && root.child('auctions').child($roomId).child('room').child('status').val() == 'waiting'",
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 32"
+          }
+        },
         "room": {
           ".read": "auth != null",
 
