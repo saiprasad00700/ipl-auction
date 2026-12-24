@@ -150,7 +150,6 @@ export const AuctionProvider = ({ children }) => {
   const [currentAuction, setCurrentAuction] = useState(null);
   const [team, setTeam] = useState(null);
   const [roomTeams, setRoomTeams] = useState([]);
-  const [roomDisplayNames, setRoomDisplayNames] = useState({});
   const [messages, setMessages] = useState([]);
   const [loading, setLoading] = useState(false);
   const endingPlayerRef = React.useRef(false);
@@ -1634,7 +1633,6 @@ export const AuctionProvider = ({ children }) => {
     const displayNamesRef = ref(roomDatabase, `auctions/${auctionId}/displayNames`);
     unsubDisplayNames = onValue(displayNamesRef, (snap) => {
       currentDisplayNames = snap.val() || {};
-      setRoomDisplayNames(currentDisplayNames);
       checkAndSet();
     }, (error) => console.warn('[Auction] Display-name listener failed:', error?.message || error));
 
