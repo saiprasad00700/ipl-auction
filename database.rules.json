@@ -22,9 +22,8 @@
     ".write": false,
 
     "publicRooms": {
-      // This node contains only minimal directory metadata, never live auction data.
+      // Public directory metadata is readable; each room entry has its own host-only write rule.
       ".read": true,
-      ".write": false,
       "$roomId": {
         ".write": "auth != null && root.child('auctions').child($roomId).child('room').child('hostId').val() == auth.uid && root.child('auctions').child($roomId).child('room').child('isPublic').val() == true",
         ".validate": "!newData.exists() || (newData.hasChildren(['roomId', 'hostId', 'hostName', 'status', 'auctionType']) && newData.child('roomId').val() == $roomId && newData.child('hostId').val() == root.child('auctions').child($roomId).child('hostId').val() && newData.child('hostName').isString() && (newData.child('status').val() == 'waiting' || newData.child('status').val() == 'active'))",
