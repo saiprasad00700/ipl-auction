@@ -59,8 +59,8 @@ const useIsMobile = () => {
 
 const Lobby = () => {
   const { id } = useParams();
-  const { user, loginWithGoogle, loginAsGuest, logout, loading: authLoading } = useAuth();
-  const { joinAuction, currentAuction, loading: auctionLoading, messages, kickPlayer, updatePlayerTeam, updateRoomSettings, startAuction, joinRoomDb, addBotTeam, removeBotTeam, fillEmptyTeamsWithBots } = useAuction();
+  const { user, loginWithGoogle, loginAsGuest, updateDisplayName, logout, loading: authLoading } = useAuth();
+  const { joinAuction, currentAuction, loading: auctionLoading, messages, kickPlayer, updatePlayerTeam, updateRoomSettings, startAuction, joinRoomDb, updatePlayerName, addBotTeam, removeBotTeam, fillEmptyTeamsWithBots } = useAuction();
   const navigate = useNavigate();
 
   const [activeTab, setActiveTab] = useState('players');
@@ -69,6 +69,9 @@ const Lobby = () => {
   const [isSelectingTeam, setIsSelectingTeam] = useState(null);
   const [isUpdatingSettings, setIsUpdatingSettings] = useState(false);
   const [guestName, setGuestName] = useState('');
+  const [nameDraft, setNameDraft] = useState('');
+  const [isSavingName, setIsSavingName] = useState(false);
+  const [nameSaveMessage, setNameSaveMessage] = useState('');
   const [isGuestMode, setIsGuestMode] = useState(false);
   const [banError, setBanError] = useState(null);
   const [teamSelectError, setTeamSelectError] = useState('');
@@ -79,6 +82,8 @@ const Lobby = () => {
     const params = new URLSearchParams(window.location.search);
     return params.get('spectate') === 'true';
   });
+
+  useEffect(() => { if (user?.displayName) setNameDraft(user.displayName); }, [user?.uid, user?.displayName]);
 
   const isAdmin = currentAuction?.hostId === user?.uid;
   const players = currentAuction?.players || [];
@@ -208,6 +213,20 @@ const Lobby = () => {
   if (currentAuction?.status === 'completed' || currentAuction?.status === 'active') return null;
 
   // ─── Handlers ───
+  const handleSaveDisplayName = async () => {
+    const cleanName = nameDraft.trim().replace(/\s+/g, ' ');
+    if (!cleanName || cleanName.length > 32 || !user?.uid) return;
+    setIsSavingName(true);
+    setNameSaveMessage('');
+    try {
+      await updateDisplayName(cleanName);
+      if (isJoined) await updatePlayerName(id, user.uid, cleanName);
+      setNameSaveMessage('Name updated');
+    } catch (error) {
+      setNameSaveMessage(error?.message || 'Could not update your name.');
+    } finally { setIsSavingName(false); }
+  };
+
   const handleStartAuction = async () => {
     if (isAdmin) {
       setIsStarting(true);
@@ -499,6 +518,17 @@ const Lobby = () => {
             </div>
           )}
 
+
+          <div className="w-full max-w-xl mx-auto mb-8 rounded-2xl border border-emerald-400/20 bg-emerald-400/[0.04] p-5 text-left">
+            <label className="block text-[10px] font-black text-emerald-300 uppercase tracking-widest mb-2">Your auction display name</label>
+            <div className="flex gap-2">
+              <input type="text" value={nameDraft} maxLength={32} onChange={(e) => setNameDraft(e.target.value)} placeholder="Enter your name" className="min-w-0 flex-1 bg-black/30 border border-white/10 rounded-xl px-4 py-3 text-white font-bold text-sm focus:outline-none focus:border-emerald-400/50" />
+              <button type="button" onClick={handleSaveDisplayName} disabled={isSavingName || !nameDraft.trim() || nameDraft.trim() === (user?.displayName || '')} className="px-4 rounded-xl bg-emerald-500 text-white text-[10px] font-black uppercase tracking-wider disabled:opacity-40">{isSavingName ? <Loader2 size={16} className="animate-spin" /> : 'Save'}</button>
+            </div>
+            <p className="text-[9px] text-gray-500 mt-2">Only you can change your name. Franchise names and auction player names are protected.</p>
+            {nameSaveMessage && <p className="text-[10px] text-emerald-300 mt-2">{nameSaveMessage}</p>}
+          </div>
+
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
             {TEAMS.map((team) => {
               const assignedPlayer = players.find(p => p.team === team.id);
@@ -604,6 +634,17 @@ const Lobby = () => {
           </div>
         )}
       </div>
+
+
+          <div className="w-full max-w-xl mx-auto mb-8 rounded-2xl border border-emerald-400/20 bg-emerald-400/[0.04] p-5 text-left">
+            <label className="block text-[10px] font-black text-emerald-300 uppercase tracking-widest mb-2">Your auction display name</label>
+            <div className="flex gap-2">
+              <input type="text" value={nameDraft} maxLength={32} onChange={(e) => setNameDraft(e.target.value)} placeholder="Enter your name" className="min-w-0 flex-1 bg-black/30 border border-white/10 rounded-xl px-4 py-3 text-white font-bold text-sm focus:outline-none focus:border-emerald-400/50" />
+              <button type="button" onClick={handleSaveDisplayName} disabled={isSavingName || !nameDraft.trim() || nameDraft.trim() === (user?.displayName || '')} className="px-4 rounded-xl bg-emerald-500 text-white text-[10px] font-black uppercase tracking-wider disabled:opacity-40">{isSavingName ? <Loader2 size={16} className="animate-spin" /> : 'Save'}</button>
+            </div>
+            <p className="text-[9px] text-gray-500 mt-2">Only you can change your name. Franchise names and auction player names are protected.</p>
+            {nameSaveMessage && <p className="text-[10px] text-emerald-300 mt-2">{nameSaveMessage}</p>}
+          </div>
 
       <AnimatePresence>
         {showStartRequirementPopup && (
