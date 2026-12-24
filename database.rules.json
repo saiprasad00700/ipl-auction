@@ -26,7 +26,7 @@
       ".read": true,
       "$roomId": {
         ".write": "auth != null && root.child('auctions').child($roomId).child('room').child('hostId').val() == auth.uid && root.child('auctions').child($roomId).child('room').child('isPublic').val() == true",
-        ".validate": "!newData.exists() || (newData.hasChildren(['roomId', 'hostId', 'hostName', 'status', 'auctionType']) && newData.child('roomId').val() == $roomId && newData.child('hostId').val() == root.child('auctions').child($roomId).child('hostId').val() && newData.child('hostName').isString() && (newData.child('status').val() == 'waiting' || newData.child('status').val() == 'active'))",
+        ".validate": "!newData.exists() || (newData.hasChildren(['roomId', 'hostId', 'hostName', 'status', 'auctionType']) && newData.child('roomId').val() == $roomId && newData.child('hostId').val() == root.child('auctions').child($roomId).child('room').child('hostId').val() && newData.child('hostName').isString() && (newData.child('status').val() == 'waiting' || newData.child('status').val() == 'active'))",
         "roomId": { ".validate": "newData.isString()" },
         "hostId": { ".validate": "newData.isString()" },
         "hostName": { ".validate": "newData.isString() && newData.val().length <= 80" },
