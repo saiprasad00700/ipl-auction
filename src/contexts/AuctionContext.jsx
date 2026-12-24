@@ -150,6 +150,7 @@ export const AuctionProvider = ({ children }) => {
   const [currentAuction, setCurrentAuction] = useState(null);
   const [team, setTeam] = useState(null);
   const [roomTeams, setRoomTeams] = useState([]);
+  const [roomDisplayNames, setRoomDisplayNames] = useState({});
   const [messages, setMessages] = useState([]);
   const [loading, setLoading] = useState(false);
   const endingPlayerRef = React.useRef(false);
@@ -1311,6 +1312,7 @@ export const AuctionProvider = ({ children }) => {
     if (!joinRosterTx.committed) {
       throw new Error('Could not safely sync your join to the room. Please retry.');
     }
+    await set(ref(roomDatabase, `auctions/${roomId}/displayNames/${userId}`), String(updatedPlayer.name || 'Manager').trim().slice(0, 32));
 
     // Save history independently of the activity heartbeat. A heartbeat/rules
     // failure must never prevent a successfully joined room from being recorded.
@@ -1382,6 +1384,16 @@ export const AuctionProvider = ({ children }) => {
   }, [user]);
 
   // Kick a player from the room
+  const updatePlayerName = useCallback(async (roomId, userId, displayName) => {
+    const cleanName = String(displayName || '').trim().replace(/\s+/g, ' ').slice(0, 32);
+    if (!cleanName) throw new Error('Enter a valid name (1–32 characters).');
+    const database = getRoomDatabase(roomId);
+    const roomSnap = await get(ref(database, `auctions/${roomId}/room`));
+    if (!roomSnap.exists() || roomSnap.val()?.status !== 'waiting') throw new Error('Your name can only be changed before the auction starts.');
+    await set(ref(database, `auctions/${roomId}/displayNames/${userId}`), cleanName);
+    return cleanName;
+  }, []);
+
   const kickPlayer = useCallback(async (roomId, playerObj) => {
     try {
       const rtdbRoomSnap = await get(ref(getRoomDatabase(roomId), `auctions/${roomId}/room`));
@@ -1489,8 +1501,10 @@ export const AuctionProvider = ({ children }) => {
     let currentRoomData = null;
     let currentRtdbData = null;
     let currentPresences = {};
+    let currentDisplayNames = {};
     let unsubConnected = null;
     let unsubPresence = null;
+    let unsubDisplayNames = null;
     let unsubAuction = null;
     let unsubLive = null;
     let unsubTeams = null;
@@ -1567,6 +1581,7 @@ export const AuctionProvider = ({ children }) => {
         // Map presence data to players array
         const playersWithPresence = (currentRoomData.players || []).map(p => ({
           ...p,
+          name: currentDisplayNames[p.id] || p.name,
           isOnline: !!currentPresences[p.id]?.online,
           lastSeen: currentPresences[p.id]?.lastSeen || null
         }));
@@ -1595,10 +1610,19 @@ export const AuctionProvider = ({ children }) => {
           // Apply the current mode quota to existing rooms as well as newly created rooms.
           overseasLimit: effectiveOverseasLimit,
           players: playersWithPresence,
+          displayNames: currentDisplayNames,
           currentAuction: currentRtdbData || currentRoomData.currentAuction
         });
       }
     };
+
+    // Per-user display names are isolated by UID-level database rules.
+    const displayNamesRef = ref(roomDatabase, `auctions/${auctionId}/displayNames`);
+    unsubDisplayNames = onValue(displayNamesRef, (snap) => {
+      currentDisplayNames = snap.val() || {};
+      setRoomDisplayNames(currentDisplayNames);
+      checkAndSet();
+    }, (error) => console.warn('[Auction] Display-name listener failed:', error?.message || error));
 
     // Presence listener (all users' presence)
     const presenceRef = ref(roomDatabase, `auctions/${auctionId}/presence`);
