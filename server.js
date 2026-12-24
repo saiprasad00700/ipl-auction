@@ -967,7 +967,9 @@ readRows('analytics_presence_snapshots', 'sampled_at,online_players,active_playe
       }
       const body = await readBody(req);
       const roomId = String(body.roomId || '').trim();
-      const { database } = await getDatabaseForServer(body.serverId || '1');
+      // getDatabaseForServer returns the Firebase Database instance directly.
+      // Destructuring { database } here makes it undefined and causes .ref() to throw.
+      const database = await getDatabaseForServer(body.serverId || '1');
       if (!/^[a-zA-Z0-9_-]{1,80}$/.test(roomId)) return sendJson(res, 400, { error: 'Invalid room' });
 
       const rating = body.rating == null || body.rating === '' ? null : Number(body.rating);
