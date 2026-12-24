@@ -20,6 +20,10 @@ const getText = (value) => (typeof value === "string" ? value.trim() : "");
 import { recordGuardianError } from './guardian.js';
 
 export default async function handler(req, res) {
+  // Render's HTTP proxy has a finite response-header deadline. Keep the full
+  // analysis inside a bounded window and return JSON before the proxy times out.
+  const requestDeadline = Date.now() + 25_000;
+  const remainingRequestMs = () => Math.max(0, requestDeadline - Date.now());
   // Supports both Vercel's Node request/response shape and API-gateway style.
   const method = req.method || req.httpMethod;
   if (method !== "POST") {
@@ -99,7 +103,8 @@ export default async function handler(req, res) {
       url.searchParams.set("limit", String(pageSize));
       url.searchParams.set("offset", String(offset));
       const statsResponse = await fetch(url, {
-        headers: { apikey: supabaseServiceKey, Authorization: "Bearer " + supabaseServiceKey }
+        headers: { apikey: supabaseServiceKey, Authorization: "Bearer " + supabaseServiceKey },
+        signal: AbortSignal.timeout(Math.max(1_000, Math.min(8_000, remainingRequestMs())))
       });
       if (!statsResponse.ok) {
         const detail = (await statsResponse.text()).slice(0, 400);
@@ -305,13 +310,14 @@ ${JSON.stringify(normalized)}`;
     let lastDetail = "";
     for (const model of models) {
       activeModel = model;
-      for (let attempt = 0; attempt < 3; attempt += 1) {
+      for (let attempt = 0; attempt < 1; attempt += 1) {
         try {
           response = await fetch(
             "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent?key=" + encodeURIComponent(apiKey),
             {
               method: "POST",
               headers: { "Content-Type": "application/json" },
+              signal: AbortSignal.timeout(Math.max(1_000, Math.min(18_000, remainingRequestMs()))),
               body: JSON.stringify({
                 contents: [{ role: "user", parts: [{ text: prompt }] }],
                 generationConfig: {
@@ -352,7 +358,7 @@ ${JSON.stringify(normalized)}`;
           );
         } catch (error) {
           lastDetail = getText(error?.message);
-          if (attempt < 2) {
+          if (attempt < 0) {
             await new Promise((resolve) => setTimeout(resolve, 400 * (attempt + 1)));
             continue;
           }
@@ -368,6 +374,7 @@ ${JSON.stringify(normalized)}`;
         }
       }
       if (response?.ok) break;
+      if (remainingRequestMs() < 2_000) break;
       if (response && ![429, 500, 502, 503, 504, 404].includes(response.status)) break;
     }
     if (!response) {
@@ -449,11 +456,15 @@ The previous response omitted or incorrectly ranked these IDs:
 ${JSON.stringify(missingIds)}
 There must be exactly ${expectedIds.length} ranking objects and ranks must be the unique integers 1 through ${expectedIds.length}. Re-evaluate all franchises using the supplied squad data. Do not omit SRH or any other franchise. Return only the required JSON object.`;
 
+      if (remainingRequestMs() < 5_000) {
+        throw new Error("Analysis took too long to validate. Please retry; the server stopped before its request deadline.");
+      }
       const correctionResponse = await fetch(
         "https://generativelanguage.googleapis.com/v1beta/models/" + activeModel + ":generateContent?key=" + encodeURIComponent(apiKey),
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
+          signal: AbortSignal.timeout(Math.max(1_000, Math.min(5_000, remainingRequestMs()))),
           body: JSON.stringify({
             contents: [{ role: "user", parts: [{ text: correctionPrompt }] }],
             generationConfig: {
@@ -565,13 +576,16 @@ There must be exactly ${expectedIds.length} ranking objects and ranks must be th
       message = "Gemini responded, but its answer was not valid JSON. Retry the analysis.";
     } else if (rawMessage === "AI response failed ranking validation") {
       message = "Gemini responded, but the rankings were incomplete or invalid. Retry the analysis.";
+    } else if (/timed out|timeout|deadline|AbortError/i.test(rawMessage)) {
+      message = "AI analysis took too long to respond. Please retry; the server stopped the request safely before its timeout.";
     } else if (/fetch failed|network|socket|ECONN|ETIMEDOUT|ENOTFOUND/i.test(rawMessage)) {
       message = "The server could not connect to Gemini. Check Render server logs and outbound API connectivity.";
     } else if (rawMessage) {
       message = `AI analysis processing error: ${rawMessage.slice(0, 240)}`;
     }
     const result = { error: message };
-    if (res?.status) return res.status(502).json(result);
-    return json(502, result);
+    const status = /timed out|timeout|deadline|AbortError/i.test(rawMessage) ? 504 : 502;
+    if (res?.status) return res.status(status).json(result);
+    return json(status, result);
   }
 }
