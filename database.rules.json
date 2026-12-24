@@ -47,6 +47,21 @@
       }
     },
 
+    "completedRoomHistory": {
+      "$roomId": {
+        "users": {
+          "$uid": {
+            ".write": "auth != null && auth.uid == $uid && root.child('auctions').child($roomId).child('room').exists()",
+            ".validate": "newData.val() == true"
+          }
+        },
+        "completedAt": {
+          ".write": "auth != null && auth.uid == root.child('auctions').child($roomId).child('room').child('hostId').val()",
+          ".validate": "newData.isNumber() && newData.val() <= now + 60000"
+        }
+      }
+    },
+
     "auctions": {
       // Do not allow listing/enumerating rooms. A room is read by its id only.
       ".read": false,
