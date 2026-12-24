@@ -2490,8 +2490,21 @@ const markMessageSeen = useCallback(async (roomId, messageId, userId, seenBy) =>
           },
           body: JSON.stringify({ roomId, auctionType: roomData.auctionType || 'mega', franchises: payload })
         });
-        const result = await response.json();
-        if (!response.ok) throw new Error(result.error || 'AI analysis failed');
+        // Render/proxy failures can return an HTML error page instead of JSON.
+        // Parse defensively so users see the real HTTP failure, not "Unexpected token <".
+        const responseText = await response.text();
+        let result = {};
+        try {
+          result = responseText ? JSON.parse(responseText) : {};
+        } catch {
+          const isHtml = /<!doctype html|<html/i.test(responseText);
+          throw new Error(
+            isHtml
+              ? `AI analysis service returned an HTML error page (HTTP ${response.status}). Please retry in a moment; if it repeats, contact support with this status code.`
+              : `AI analysis service returned an unreadable response (HTTP ${response.status}). Please retry.`
+          );
+        }
+        if (!response.ok) throw new Error(result.error || `AI analysis failed (HTTP ${response.status})`);
         eligibleRankings = result.rankings || [];
         analysisModel = result.model || 'AI';
       } else if (payload.length === 1) {
