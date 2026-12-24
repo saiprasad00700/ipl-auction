@@ -1595,6 +1595,7 @@ export const AuctionProvider = ({ children }) => {
         const playersWithPresence = (currentRoomData.players || []).map(p => ({
           ...p,
           name: currentDisplayNames[p.id] || p.name,
+          teamName: TEAMS.find((franchise) => franchise.id === p.team)?.name || p.teamName,
           isOnline: !!currentPresences[p.id]?.online,
           lastSeen: currentPresences[p.id]?.lastSeen || null
         }));
