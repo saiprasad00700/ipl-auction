@@ -77,6 +77,7 @@ const Lobby = () => {
   const [teamSelectError, setTeamSelectError] = useState('');
   const [showBotInfo, setShowBotInfo] = useState(false);
   const [showStartRequirementPopup, setShowStartRequirementPopup] = useState(false);
+  const [startRequirementMessage, setStartRequirementMessage] = useState('');
 
   const [spectateMode, setSpectateMode] = useState(() => {
     const params = new URLSearchParams(window.location.search);
@@ -236,6 +237,10 @@ const Lobby = () => {
       } catch (error) {
         setIsStarting(false);
         if (error?.code === 'MINIMUM_MEMBERS_REQUIRED') {
+          setStartRequirementMessage(error.message || 'Invite at least 1 friend or add a bot to start the auction.');
+          setShowStartRequirementPopup(true);
+        } else if (error?.code === 'FRANCHISE_SELECTION_REQUIRED') {
+          setStartRequirementMessage(error.message || 'Every participant must select a franchise before the auction can start.');
           setShowStartRequirementPopup(true);
         } else {
           console.warn('[Lobby] Could not start auction:', error?.message || error);
@@ -674,7 +679,7 @@ const Lobby = () => {
                 More Members Needed
               </h2>
               <p className="mb-6 text-sm font-medium leading-relaxed text-gray-300">
-                Invite at least 1 friend or add a bot to start the auction.
+                {startRequirementMessage || 'Invite at least 1 friend or add a bot to start the auction.'}
               </p>
               <button
                 type="button"
